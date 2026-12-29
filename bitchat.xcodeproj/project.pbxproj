@@ -22,6 +22,7 @@
 		E0A1B2C3D4E5F6012345678D /* relays/online_relays_gps.csv in Resources */ = {isa = PBXBuildFile; fileRef = E0A1B2C3D4E5F6012345678A /* relays/online_relays_gps.csv */; };
 		E0A1B2C3D4E5F6012345678E /* relays/online_relays_gps.csv in Resources */ = {isa = PBXBuildFile; fileRef = E0A1B2C3D4E5F6012345678A /* relays/online_relays_gps.csv */; };
 		F1A2B3C40000000000000003 /* bitchatNotificationServiceExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F1A2B3C40000000000000002 /* bitchatNotificationServiceExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A7E1C0DE0000000000000003 /* bitchatOfflineMeshWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A7E1C0DE0000000000000002 /* bitchatOfflineMeshWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F1A2B3C4000000000000000D /* BitSecp256k1 in Frameworks */ = {isa = PBXBuildFile; productRef = F1A2B3C4000000000000000C /* BitSecp256k1 */; };
 /* End PBXBuildFile section */
 
@@ -47,6 +48,13 @@
 			remoteGlobalIDString = AF077EA0474EDEDE2C72716C;
 			remoteInfo = bitchat_iOS;
 		};
+		A7E1C0DE0000000000000004 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 475D96681D0EA0AE57A4E06E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A7E1C0DE0000000000000001;
+			remoteInfo = bitchatOfflineMeshWidget;
+		};
 		F1A2B3C40000000000000004 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 475D96681D0EA0AE57A4E06E /* Project object */;
@@ -71,6 +79,7 @@
 			files = (
 				17901751FD8010AFC8E750F2 /* bitchatShareExtension.appex in Embed Foundation Extensions */,
 				F1A2B3C40000000000000003 /* bitchatNotificationServiceExtension.appex in Embed Foundation Extensions */,
+				A7E1C0DE0000000000000003 /* bitchatOfflineMeshWidget.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 		};
@@ -85,6 +94,7 @@
 		E0A1B2C3D4E5F6012345678A /* relays/online_relays_gps.csv */ = {isa = PBXFileReference; lastKnownFileType = text; path = relays/online_relays_gps.csv; sourceTree = "<group>"; };
 		E7B1C2D30000000000000002 /* bitchatUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = bitchatUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F1A2B3C40000000000000002 /* bitchatNotificationServiceExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = bitchatNotificationServiceExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A7E1C0DE0000000000000002 /* bitchatOfflineMeshWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = bitchatOfflineMeshWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -147,6 +157,20 @@
 			);
 			target = F1A2B3C40000000000000001 /* bitchatNotificationServiceExtension */;
 		};
+		A7E1C0DE0000000000000008 /* Exceptions for "bitchat" folder in "bitchatOfflineMeshWidget" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Services/OfflineMesh/OfflineMeshSessionAttributes.swift,
+			);
+			target = A7E1C0DE0000000000000001 /* bitchatOfflineMeshWidget */;
+		};
+		A7E1C0DE0000000000000007 /* Exceptions for "bitchatOfflineMeshWidget" folder in "bitchatOfflineMeshWidget" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A7E1C0DE0000000000000001 /* bitchatOfflineMeshWidget */;
+		};
 		F1A2B3C40000000000000008 /* Exceptions for "bitchat" folder in "bitchatNotificationServiceExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -165,6 +189,7 @@
 			exceptions = (
 				A6E32D1B2E762EA70032EA8A /* Exceptions for "bitchat" folder in "bitchatShareExtension" target */,
 				F1A2B3C40000000000000008 /* Exceptions for "bitchat" folder in "bitchatNotificationServiceExtension" target */,
+				A7E1C0DE0000000000000008 /* Exceptions for "bitchat" folder in "bitchatOfflineMeshWidget" target */,
 				A6E32D1C2E762EA70032EA8A /* Exceptions for "bitchat" folder in "bitchat_iOS" target */,
 				A6E32D1D2E762EA70032EA8A /* Exceptions for "bitchat" folder in "bitchat_macOS" target */,
 			);
@@ -196,6 +221,14 @@
 		E7B1C2D30000000000000005 /* bitchatUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = bitchatUITests;
+			sourceTree = "<group>";
+		};
+		A7E1C0DE0000000000000006 /* bitchatOfflineMeshWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A7E1C0DE0000000000000007 /* Exceptions for "bitchatOfflineMeshWidget" folder in "bitchatOfflineMeshWidget" target */,
+			);
+			path = bitchatOfflineMeshWidget;
 			sourceTree = "<group>";
 		};
 		F1A2B3C40000000000000006 /* bitchatNotificationServiceExtension */ = {
@@ -234,6 +267,11 @@
 			files = (
 			);
 		};
+		A7E1C0DE000000000000000B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
 		F1A2B3C4000000000000000B /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
@@ -251,6 +289,7 @@
 				E0A1B2C3D4E5F6012345678A /* relays/online_relays_gps.csv */,
 				A6E32D212E762EAB0032EA8A /* bitchatShareExtension */,
 				F1A2B3C40000000000000006 /* bitchatNotificationServiceExtension */,
+				A7E1C0DE0000000000000006 /* bitchatOfflineMeshWidget */,
 				A6E32D412E762EAE0032EA8A /* bitchatTests */,
 				E7B1C2D30000000000000005 /* bitchatUITests */,
 				A6E367C92E76469E0032EA8A /* Configs */,
@@ -266,6 +305,7 @@
 				8F3A7C058C2C8E1A06C8CF8B /* bitchat.app */,
 				61F92EBA29C47C0FCC482F1F /* bitchatShareExtension.appex */,
 				F1A2B3C40000000000000002 /* bitchatNotificationServiceExtension.appex */,
+				A7E1C0DE0000000000000002 /* bitchatOfflineMeshWidget.appex */,
 				C0DB1DE27F0AAB5092663E8E /* bitchatTests_iOS.xctest */,
 				03C57F452B55FD0FD8F51421 /* bitchatTests_macOS.xctest */,
 				E7B1C2D30000000000000002 /* bitchatUITests.xctest */,
@@ -381,6 +421,7 @@
 			dependencies = (
 				6EB655BA5DB11909C1DEC460 /* PBXTargetDependency */,
 				F1A2B3C40000000000000005 /* PBXTargetDependency */,
+				A7E1C0DE0000000000000005 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A6E32C972E762EA70032EA8A /* bitchat */,
@@ -417,6 +458,26 @@
 			productName = bitchatUITests;
 			productReference = E7B1C2D30000000000000002 /* bitchatUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		A7E1C0DE0000000000000001 /* bitchatOfflineMeshWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A7E1C0DE0000000000000010 /* Build configuration list for PBXNativeTarget "bitchatOfflineMeshWidget" */;
+			buildPhases = (
+				A7E1C0DE0000000000000009 /* Sources */,
+				A7E1C0DE000000000000000A /* Resources */,
+				A7E1C0DE000000000000000B /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A7E1C0DE0000000000000006 /* bitchatOfflineMeshWidget */,
+			);
+			name = bitchatOfflineMeshWidget;
+			productName = bitchatOfflineMeshWidget;
+			productReference = A7E1C0DE0000000000000002 /* bitchatOfflineMeshWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 		F1A2B3C40000000000000001 /* bitchatNotificationServiceExtension */ = {
 			isa = PBXNativeTarget;
@@ -536,6 +597,7 @@
 			targets = (
 				57CA17A36A2532A6CFF367BB /* bitchatShareExtension */,
 				F1A2B3C40000000000000001 /* bitchatNotificationServiceExtension */,
+				A7E1C0DE0000000000000001 /* bitchatOfflineMeshWidget */,
 				6CB97DF2EA57234CB3E563B8 /* bitchatTests_iOS */,
 				47FF23248747DD7CB666CB91 /* bitchatTests_macOS */,
 				E7B1C2D30000000000000001 /* bitchatUITests */,
@@ -579,6 +641,11 @@
 			);
 		};
 		F1A2B3C4000000000000000A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		A7E1C0DE000000000000000A /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
 			);
@@ -656,6 +723,11 @@
 			files = (
 			);
 		};
+		A7E1C0DE0000000000000009 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -683,6 +755,11 @@
 			isa = PBXTargetDependency;
 			target = F1A2B3C40000000000000001 /* bitchatNotificationServiceExtension */;
 			targetProxy = F1A2B3C40000000000000004 /* PBXContainerItemProxy */;
+		};
+		A7E1C0DE0000000000000005 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A7E1C0DE0000000000000001 /* bitchatOfflineMeshWidget */;
+			targetProxy = A7E1C0DE0000000000000004 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1248,6 +1325,72 @@
 			};
 			name = Release;
 		};
+		A7E1C0DE000000000000000E /* Debug configuration for PBXNativeTarget "bitchatOfflineMeshWidget" */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = A6E367C92E76469E0032EA8A /* Configs */;
+			baseConfigurationReferenceRelativePath = Debug.xcconfig;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGNING_REQUIRED = YES;
+				CODE_SIGN_STYLE = "$(CODE_SIGN_STYLE)";
+				ENABLE_DEBUG_DYLIB = NO;
+				ENABLE_PREVIEWS = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = bitchatOfflineMeshWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = bitchat;
+				IPHONEOS_DEPLOYMENT_TARGET = "$(IPHONEOS_DEPLOYMENT_TARGET)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER).OfflineMeshWidget";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = "$(SWIFT_VERSION)";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A7E1C0DE000000000000000F /* Release configuration for PBXNativeTarget "bitchatOfflineMeshWidget" */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = A6E367C92E76469E0032EA8A /* Configs */;
+			baseConfigurationReferenceRelativePath = Release.xcconfig;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGNING_REQUIRED = YES;
+				CODE_SIGN_STYLE = "$(CODE_SIGN_STYLE)";
+				ENABLE_DEBUG_DYLIB = NO;
+				ENABLE_PREVIEWS = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = bitchatOfflineMeshWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = bitchat;
+				IPHONEOS_DEPLOYMENT_TARGET = "$(IPHONEOS_DEPLOYMENT_TARGET)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER).OfflineMeshWidget";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = "$(SWIFT_VERSION)";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1312,6 +1455,14 @@
 			buildConfigurations = (
 				F1A2B3C4000000000000000E /* Debug configuration for PBXNativeTarget "bitchatNotificationServiceExtension" */,
 				F1A2B3C4000000000000000F /* Release configuration for PBXNativeTarget "bitchatNotificationServiceExtension" */,
+			);
+			defaultConfigurationName = Debug;
+		};
+		A7E1C0DE0000000000000010 /* Build configuration list for PBXNativeTarget "bitchatOfflineMeshWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A7E1C0DE000000000000000E /* Debug configuration for PBXNativeTarget "bitchatOfflineMeshWidget" */,
+				A7E1C0DE000000000000000F /* Release configuration for PBXNativeTarget "bitchatOfflineMeshWidget" */,
 			);
 			defaultConfigurationName = Debug;
 		};

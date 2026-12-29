@@ -148,6 +148,26 @@ final class BLELinkLayer: NSObject, @unchecked Sendable {
     }
     #endif
 
+    /// Lock-protected because the session controller writes it from the main
+    /// thread and the radio reads it on `bleQueue`. Stays false unless an
+    /// iOS 26 Live Activity actually started, so scan options are unchanged
+    /// when the session is off or ActivityKit refuses the request.
+    private let foregroundEquivalentScanLock = NSLock()
+    private var foregroundEquivalentBluetoothSession = false
+
+    func setForegroundEquivalentBluetoothSession(_ enabled: Bool) {
+        let changed = foregroundEquivalentScanLock.withLock { () -> Bool in
+            guard foregroundEquivalentBluetoothSession != enabled else { return false }
+            foregroundEquivalentBluetoothSession = enabled
+            return true
+        }
+        guard changed else { return }
+        bleQueue.async { [weak self] in
+            guard let self, !self.isPanicSuspended else { return }
+            self.radio.updateScanOptionsIfNeeded()
+        }
+    }
+
     var localPeerID: PeerID {
         delegate?.linkLayerLocalPeerID() ?? PeerID(str: "")
     }
@@ -949,6 +969,10 @@ extension BLELinkLayer: BLERadioControllerDelegate {
         #else
         return true
         #endif
+    }
+
+    func radioHasForegroundEquivalentBluetoothSession() -> Bool {
+        foregroundEquivalentScanLock.withLock { foregroundEquivalentBluetoothSession }
     }
 
     func radioTearDownPeripheralLink(_ peripheralID: String) {

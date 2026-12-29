@@ -20,6 +20,16 @@ protocol BLERadioControllerDelegate: AnyObject {
     /// Adopts an OS-level already-connected peripheral that has no local
     /// `linkStateStore` entry yet (e.g. discovered or retrieved post-restore).
     func radioAdoptConnectedPeripheral(_ peripheral: CBPeripheral)
+    /// True only while an opted-in iOS 26 Live Activity is actually running.
+    /// That is the condition Core Bluetooth uses to keep foreground scan
+    /// privileges (including duplicate discoveries) in the background. It
+    /// must not be treated as `radioIsAppActive()`: connection admission,
+    /// pending connects, and duty-cycle stay on the real app phase.
+    func radioHasForegroundEquivalentBluetoothSession() -> Bool
+}
+
+extension BLERadioControllerDelegate {
+    func radioHasForegroundEquivalentBluetoothSession() -> Bool { false }
 }
 
 /// bleQueue-confined owner of the central-role radio policy: discovery
@@ -111,26 +121,38 @@ final class BLERadioController: @unchecked Sendable {
 
     // MARK: - Scanning
 
-    /// Allow duplicate discovery callbacks only while foregrounded, not in Low
-    /// Power Mode, and solo (`connectedOrConnectingCount == 0`). Once at least
-    /// one peer is connecting or connected, CoreBluetooth hardware-coalesces
-    /// beacons from already-seen peers (`AllowDuplicates: false`), avoiding
-    /// 30-60 Hz bluetoothd XPC / RunningBoard assertion wakeups while still
-    /// delivering new passersby immediately and resetting the filter on
-    /// disconnects, duty-cycle ON windows, and periodic continuous refreshes.
+    /// Allow duplicate discovery callbacks while foregrounded, or while an
+    /// opted-in iOS 26 offline-mesh Live Activity is running, and only when
+    /// not in Low Power Mode and solo (`connectedOrConnectingCount == 0`).
+    /// Once at least one peer is connecting or connected, CoreBluetooth
+    /// hardware-coalesces beacons from already-seen peers
+    /// (`AllowDuplicates: false`), avoiding 30-60 Hz bluetoothd XPC /
+    /// RunningBoard assertion wakeups while still delivering new passersby
+    /// immediately and resetting the filter on disconnects, duty-cycle ON
+    /// windows, and periodic continuous refreshes.
+    ///
+    /// `foregroundEquivalentSession` defaults off. Existing callers, and any
+    /// install that has not opted in, keep the foreground-only rule.
     static func shouldAllowDuplicateDiscoveries(
         appIsActive: Bool,
         lowPowerMode: Bool,
-        connectedOrConnectingCount: Int
+        connectedOrConnectingCount: Int,
+        foregroundEquivalentSession: Bool = false
     ) -> Bool {
-        appIsActive && !lowPowerMode && connectedOrConnectingCount == 0
+        OfflineMeshSessionPolicy.shouldAllowDuplicateDiscoveries(
+            appIsActive: appIsActive,
+            lowPowerMode: lowPowerMode,
+            connectedOrConnectingCount: connectedOrConnectingCount,
+            foregroundEquivalentSession: foregroundEquivalentSession
+        )
     }
 
     private var desiredAllowDuplicates: Bool {
         Self.shouldAllowDuplicateDiscoveries(
             appIsActive: delegate?.radioIsAppActive() ?? true,
             lowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled,
-            connectedOrConnectingCount: linkStateStore.connectedOrConnectingPeripheralCount
+            connectedOrConnectingCount: linkStateStore.connectedOrConnectingPeripheralCount,
+            foregroundEquivalentSession: delegate?.radioHasForegroundEquivalentBluetoothSession() ?? false
         )
     }
 

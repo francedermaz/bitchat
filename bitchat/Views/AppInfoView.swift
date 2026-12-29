@@ -74,6 +74,7 @@ struct AppInfoView: View {
     @State var sendReadReceipts = PrivacyModeSettings.sendReadReceipts
     #if os(iOS)
     @State var hideAppSwitcherScreen = PrivacyModeSettings.hideAppSwitcherScreen
+    @State var offlineMeshSessionEnabled = OfflineMeshSessionSettings.storedEnabled()
     #endif
     let pttPreferences: PTTPreferences
     @State var hideMessagePreviews = NotificationPrivacySettings.hideMessagePreviews
@@ -282,8 +283,14 @@ struct AppInfoView: View {
             #if os(iOS)
             hideAppSwitcherScreen = PrivacyModeSettings.hideAppSwitcherScreen
             pushWakeupEnabled = PushWakeupSettings.isEnabled()
+            offlineMeshSessionEnabled = OfflineMeshSessionSettings.storedEnabled()
             #endif
         }
+        #if os(iOS)
+        .onReceive(NotificationCenter.default.publisher(for: OfflineMeshSessionSettings.didChangeNotification)) { _ in
+            offlineMeshSessionEnabled = OfflineMeshSessionSettings.storedEnabled()
+        }
+        #endif
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(ThemedRootBackground())
         .onDisappear {
@@ -384,9 +391,15 @@ struct AppInfoView: View {
             #if os(iOS)
             hideAppSwitcherScreen = PrivacyModeSettings.hideAppSwitcherScreen
             pushWakeupEnabled = PushWakeupSettings.isEnabled()
+            offlineMeshSessionEnabled = OfflineMeshSessionSettings.storedEnabled()
             #endif
             hideMessagePreviews = NotificationPrivacySettings.hideMessagePreviews
         }
+        #if os(iOS)
+        .onReceive(NotificationCenter.default.publisher(for: OfflineMeshSessionSettings.didChangeNotification)) { _ in
+            offlineMeshSessionEnabled = OfflineMeshSessionSettings.storedEnabled()
+        }
+        #endif
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(ThemedRootBackground())
         .onDisappear {

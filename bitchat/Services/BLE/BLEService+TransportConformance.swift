@@ -238,10 +238,18 @@ extension BLEService {
 
     func suspendForPanicReset() {
         engine.suspendForPanicReset()
+        #if os(iOS)
+        offlineMeshSession.setMeshRunning(false)
+        #endif
     }
 
     func completePanicReset(restartServices: Bool) {
         engine.completePanicReset(restartServices: restartServices)
+        #if os(iOS)
+        if !TestEnvironment.isRunningTests {
+            offlineMeshSession.setMeshRunning(restartServices && !engine.isPanicSuspended)
+        }
+        #endif
     }
 
     func resetIdentityForPanic(currentNickname: String, restartServices: Bool = true) {

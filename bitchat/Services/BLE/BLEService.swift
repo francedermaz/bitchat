@@ -46,6 +46,11 @@ final class BLEService: NSObject, @unchecked Sendable {
     let linkLayer: BLELinkLayer
     /// Mesh protocol engine (`messageQueue`-confined).
     let engine: BLEMeshEngine
+    #if os(iOS)
+    /// Opt-in iOS 26 Live Activity. Off unless the user turns it on, and it
+    /// never changes scan options unless ActivityKit accepts the request.
+    let offlineMeshSession = OfflineMeshSessionController()
+    #endif
 
     // MARK: - Initialization
 
@@ -89,6 +94,12 @@ final class BLEService: NSObject, @unchecked Sendable {
 
         linkLayer.delegate = engine
         #if os(iOS)
+        offlineMeshSession.peerCountProvider = { [weak engine] in
+            engine?.peerRegistry.connectedCount ?? 0
+        }
+        offlineMeshSession.onForegroundEquivalentScanChanged = { [weak linkLayer] enabled in
+            linkLayer?.setForegroundEquivalentBluetoothSession(enabled)
+        }
         engine.onRequestBluetoothStatusLog = { [weak self] context in
             self?.logBluetoothStatus(context)
         }
@@ -164,6 +175,12 @@ final class BLEService: NSObject, @unchecked Sendable {
         if !startSuspendedForPanicRecovery {
             engine.restartGossipManager()
         }
+
+        #if os(iOS)
+        if initializeBluetoothManagers && !startSuspendedForPanicRecovery && !TestEnvironment.isRunningTests {
+            offlineMeshSession.setMeshRunning(true)
+        }
+        #endif
     }
 
     deinit {
@@ -178,6 +195,7 @@ final class BLEService: NSObject, @unchecked Sendable {
         #if DEBUG
         refreshCachedBackgroundTimeRemaining()
         #endif
+        offlineMeshSession.noteBecameActive()
         linkLayer.handleAppDidBecomeActive()
         logBluetoothStatus("became-active")
         scheduleBluetoothStatusSample(after: 5.0, context: "active-5s")
@@ -189,6 +207,12 @@ final class BLEService: NSObject, @unchecked Sendable {
         #if DEBUG
         refreshCachedBackgroundTimeRemaining()
         #endif
+        // Refresh the Live Activity before the link layer restarts the scan
+        // so a session that is already running keeps duplicate discoveries.
+        // Starting the activity itself happens while foregrounded; iOS only
+        // grants the background scan privilege for an activity that exists
+        // before this transition.
+        offlineMeshSession.refresh()
         linkLayer.handleAppDidEnterBackground()
         engine.persistGossipArchiveNow()
         logBluetoothStatus("entered-background")

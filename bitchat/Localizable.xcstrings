@@ -345928,6 +345928,1116 @@
           }
         }
       }
+    },
+    "app_info.settings.offline_mesh.title": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ከመስመር ውጭ የሜሽ ክፍለ ጊዜ"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جلسة شبكة دون اتصال"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oflayn meş seansı"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сесія афлайн-сеткі"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Офлайн меш сесия"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অফলাইন মেশ সেশন"
+          }
+        },
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دانیشتنی تۆڕی ئۆفلاین"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline mesh relace"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline mesh-session"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline-Mesh-Sitzung"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Συνεδρία πλέγματος εκτός σύνδεσης"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline mesh session"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión de malla sin conexión"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión de malla sin conexión"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نشست مش آفلاین"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline-mesh-istunto"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline mesh session"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session de maillage hors ligne"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ઑફલાઇન મેશ સત્ર"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaman mesh na wajen layi"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סשן רשת לא מקוון"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऑफ़लाइन मेश सत्र"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izvanmrežna mesh sesija"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline mesh munkamenet"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi mesh offline"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessione mesh offline"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オフラインメッシュセッション"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ოფლაინ მეშ სესია"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Офлайн меш сеансы"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "សម័យមេសក្រៅបណ្តាញ"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಆಫ್‌ಲೈನ್ ಮೆಶ್ ಸೆಷನ್"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오프라인 메시 세션"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഓഫ്‌ലൈൻ മെഷ് സെഷൻ"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऑफलाइन मेश सत्र"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi mesh luar talian"
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "အော့ဖ်လိုင်း မက်ရှ် စက်ရှင်"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frakoblet mesh-økt"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अफलाइन मेष सत्र"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline-mesh-sessie"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਆਫ਼ਲਾਈਨ ਮੈਸ਼ ਸੈਸ਼ਨ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesja siatki offline"
+          }
+        },
+        "ps": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "د آفلاین مېش ناسته"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessão de malha offline"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessão de malha offline"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesiune mesh offline"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Офлайн-сессия сети"
+          }
+        },
+        "si": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ඕෆ්ලයින් මෙෂ් සැසිය"
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Офлајн меш сесија"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline-mesh-session"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kipindi cha mesh nje ya mtandao"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ஆஃப்லைன் மெஷ் அமர்வு"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఆఫ్‌లైన్ మెష్ సెషన్"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เซสชันเมชออฟไลน์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çevrimdışı mesh oturumu"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Офлайн-сесія мережі"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آف لائن میش سیشن"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oflayn mesh seansi"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phiên mesh ngoại tuyến"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "離線網狀工作階段"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "离线网状会话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "離線網狀工作階段"
+          }
+        }
+      }
+    },
+    "app_info.settings.offline_mesh.subtitle": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "በ iOS 26 እና ከዚያ በኋላ፣ bitchat ከበስተጀርባ ሳለ ብሉቱዝ የፊት ቅኝትን፣ የተደጋገሙ ማስታወቂያዎችንም ጨምሮ፣ እንዲቀጥል Live Activity ያሳያል። በነባሪ ጠፍቷል።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في iOS 26 والإصدارات الأحدث، يعرض Live Activity كي يواصل Bluetooth المسح كما في المقدمة، بما في ذلك الإعلانات المكررة، بينما bitchat في الخلفية. متوقف افتراضيًا."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 və sonrakılarda, bitchat arxa planda olarkən Bluetooth-un ön plan skanını, təkrar elanlar daxil olmaqla, davam etdirməsi üçün Live Activity göstərir. Standart olaraq sönülüdür."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На iOS 26 і навей, паказвае Live Activity, каб Bluetooth працягваў сканаванне як на пярэднім плане, уключна з паўторнымі аб'явамі, пакуль bitchat у фонавым рэжыме. Выключана па змаўчанні."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В iOS 26 и по-нови показва Live Activity, за да може Bluetooth да продължи сканирането като на преден план, включително повторните реклами, докато bitchat е на заден план. Изключено по подразбиране."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 ও পরবর্তীতে একটি Live Activity দেখায়, যাতে bitchat ব্যাকগ্রাউন্ডে থাকলেও Bluetooth ফোরগ্রাউন্ড স্ক্যানিং চালিয়ে যায়, ডুপ্লিকেট বিজ্ঞাপনসহ। ডিফল্টে বন্ধ।"
+          }
+        },
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لە iOS 26 و دواتر، Live Activity پیشان دەدات تا Bluetooth پشکنینی پێشەوە، لەگەڵ ڕیکلامە دووبارەکان، بەردەوام بێت کاتێک bitchat لە پاشخانەدایە. بە بنەڕەت کوژاوەتەوە."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na iOS 26 a novějších ukáže Live Activity, aby Bluetooth dál skenoval jako v popředí, včetně duplicitních oznámení, když je bitchat na pozadí. Ve výchozím stavu vypnuto."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På iOS 26 og nyere vises en Live Activity, så Bluetooth fortsætter forgrundsscanning, inklusive duplikerede annoncer, mens bitchat er i baggrunden. Slået fra som standard."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt unter iOS 26 und neuer eine Live Activity, damit Bluetooth die Vordergrundsuche inklusive doppelter Ankündigungen fortsetzt, während bitchat im Hintergrund ist. Standardmäßig aus."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Σε iOS 26 και νεότερα εμφανίζει μια Live Activity, ώστε το Bluetooth να συνεχίζει τη σάρωση προσκηνίου, μαζί με τις διπλές αναγγελίες, όσο το bitchat είναι στο παρασκήνιο. Ανενεργό από προεπιλογή."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On iOS 26 and later, shows a Live Activity so Bluetooth keeps foreground scanning, including duplicate advertisements, while bitchat is in the background. Off by default."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En iOS 26 y posteriores, muestra una Live Activity para que Bluetooth siga el escaneo de primer plano, incluidos los anuncios duplicados, mientras bitchat está en segundo plano. Desactivada de forma predeterminada."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En iOS 26 y posteriores, muestra una Live Activity para que Bluetooth siga el escaneo de primer plano, incluidos los anuncios duplicados, mientras bitchat está en segundo plano. Desactivada por defecto."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در iOS 26 و بعد از آن یک Live Activity نشان می‌دهد تا وقتی bitchat در پس‌زمینه است، Bluetooth پویش پیش‌زمینه، از جمله آگهی‌های تکراری، را ادامه دهد. به‌طور پیش‌فرض خاموش است."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26:ssa ja uudemmissa näyttää Live Activityn, jotta Bluetooth jatkaa edustaskannausta, myös kaksoisilmoitukset, kun bitchat on taustalla. Oletuksena pois päältä."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sa iOS 26 at mas bago, nagpapakita ng Live Activity para magpatuloy ang foreground scanning ng Bluetooth, kasama ang mga duplicate na advertisement, habang nasa background ang bitchat. Naka-off bilang default."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur iOS 26 et les versions suivantes, affiche une Live Activity pour que Bluetooth poursuive le scan de premier plan, y compris les annonces en double, pendant que bitchat est en arrière-plan. Désactivée par défaut."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 અને પછીના સંસ્કરણમાં Live Activity બતાવે છે, જેથી bitchat પૃષ્ઠભૂમિમાં હોય ત્યારે Bluetooth ફોરગ્રાઉન્ડ સ્કેનિંગ, ડુપ્લિકેટ જાહેરાતો સહિત, ચાલુ રાખે. મૂળે બંધ."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A iOS 26 da na gaba, yana nuna Live Activity domin Bluetooth ya ci gaba da sikanin gaba, har da tallace-tallacen kwafi, yayin da bitchat ke baya. A kashe yake tsoho."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ב-iOS 26 ומעלה מציג Live Activity כדי ש-Bluetooth ימשיך בסריקת חזית, כולל פרסומות כפולות, בזמן ש-bitchat ברקע. כבוי כברירת מחדל."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 और बाद में एक Live Activity दिखाता है, ताकि bitchat पृष्ठभूमि में हो तब भी Bluetooth अग्रभूमि स्कैन जारी रखे, डुप्लिकेट विज्ञापनों सहित. डिफ़ॉल्ट रूप से बंद."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na iOS 26 i novijima prikazuje Live Activity kako bi Bluetooth nastavio skeniranje prednjeg plana, uključujući dvostruke objave, dok je bitchat u pozadini. Isključeno prema zadanim postavkama."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 és újabb rendszeren Live Activityt mutat, hogy a Bluetooth folytassa az előtérbeli keresést, a duplikált hirdetésekkel együtt, amíg a bitchat a háttérben van. Alapból ki van kapcsolva."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di iOS 26 dan yang lebih baru, menampilkan Live Activity agar Bluetooth tetap memindai seperti di latar depan, termasuk iklan duplikat, saat bitchat berada di latar belakang. Nonaktif secara default."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su iOS 26 e successivi mostra una Live Activity così Bluetooth continua la scansione in primo piano, inclusi gli annunci duplicati, mentre bitchat è in background. Disattivata per impostazione predefinita."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 以降では Live Activity を表示し、bitchat がバックグラウンドでも Bluetooth が重複した広告を含むフォアグラウンドスキャンを続けられるようにします。初期状態ではオフです。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26-ზე და უფრო ახალზე აჩვენებს Live Activity-ს, რომ Bluetooth-მა წინა პლანის სკანირება, დუბლირებული განცხადებების ჩათვლით, გააგრძელოს, სანამ bitchat ფონშია. ნაგულისხმევად გამორთულია."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 және одан жаңа нұсқада Live Activity көрсетеді, сонда bitchat фонда болғанда Bluetooth алдыңғы план сканерлеуін, қайталанған хабарландырулармен қоса, жалғастырады. Әдепкіде өшірулі."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "នៅលើ iOS 26 និងក្រោយមក បង្ហាញ Live Activity ដើម្បីឱ្យ Bluetooth បន្តស្កេនផ្ទៃខាងមុខ រួមទាំងការផ្សាយស្ទួន ពេល bitchat នៅផ្ទៃខាងក្រោយ។ បិទតាមលំនាំដើម។"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 ಮತ್ತು ನಂತರದಲ್ಲಿ Live Activity ತೋರಿಸುತ್ತದೆ, ಇದರಿಂದ bitchat ಹಿನ್ನೆಲೆಯಲ್ಲಿರುವಾಗ Bluetooth ಮುನ್ನೆಲೆ ಸ್ಕ್ಯಾನ್, ನಕಲಿ ಜಾಹೀರಾತುಗಳೂ ಸೇರಿ, ಮುಂದುವರಿಸುತ್ತದೆ. ಪೂರ್ವನಿಯೋಜಿತವಾಗಿ ಆಫ್."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 이상에서 Live Activity를 표시해, bitchat이 백그라운드에 있는 동안에도 Bluetooth가 중복 광고를 포함한 포그라운드 스캔을 이어 가게 합니다. 기본값은 꺼짐입니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26-ലും പിന്നീടും ഒരു Live Activity കാണിക്കുന്നു, bitchat പശ്ചാത്തലത്തിലായിരിക്കുമ്പോൾ Bluetooth മുൻഭാഗ സ്കാൻ, ആവർത്തിച്ച പരസ്യങ്ങൾ ഉൾപ്പെടെ, തുടരാൻ. സ്വതവേ ഓഫ്."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 आणि नंतर Live Activity दाखवते, जेणेकरून bitchat पार्श्वभूमीत असताना Bluetooth अग्रभाग स्कॅन, डुप्लिकेट जाहिरातींसह, सुरू ठेवते. पूर्वनिर्धारित बंद."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pada iOS 26 dan ke atas, memaparkan Live Activity supaya Bluetooth terus mengimbas seperti di latar depan, termasuk iklan pendua, semasa bitchat di latar belakang. Dimatikan secara lalai."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 နှင့် နောက်ပိုင်းတွင် Live Activity ပြသပြီး bitchat နောက်ခံတွင် ရှိနေစဉ် Bluetooth က ထပ်နေသော ကြော်ငြာများအပါအဝင် ရှေ့မျက်နှာပြင် စကင်န်ကို ဆက်လုပ်စေသည်။ မူလအနေဖြင့် ပိတ်ထားသည်။"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På iOS 26 og nyere vises en Live Activity slik at Bluetooth fortsetter forgrunnsskanning, inkludert dupliserte annonser, mens bitchat er i bakgrunnen. Av som standard."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 र पछिका संस्करणमा Live Activity देखाउँछ, ताकि bitchat पृष्ठभूमिमा हुँदा Bluetooth अग्रभूमि स्क्यान, नक्कली विज्ञापनसहित, जारी राखोस्। पूर्वनिर्धारित रूपमा बन्द।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toont op iOS 26 en nieuwer een Live Activity zodat Bluetooth de voorgrondscan voortzet, inclusief dubbele advertenties, terwijl bitchat op de achtergrond staat. Standaard uit."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 ਅਤੇ ਬਾਅਦ ਵਿੱਚ ਇੱਕ Live Activity ਦਿਖਾਉਂਦਾ ਹੈ, ਤਾਂ ਜੋ bitchat ਬੈਕਗ੍ਰਾਊਂਡ ਵਿੱਚ ਹੋਵੇ ਤਾਂ ਵੀ Bluetooth ਫੋਰਗ੍ਰਾਊਂਡ ਸਕੈਨ, ਡੁਪਲੀਕੇਟ ਇਸ਼ਤਿਹਾਰਾਂ ਸਮੇਤ, ਜਾਰੀ ਰੱਖੇ। ਮੂਲ ਰੂਪ ਵਿੱਚ ਬੰਦ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W iOS 26 i nowszych pokazuje Live Activity, aby Bluetooth kontynuował skanowanie pierwszego planu, w tym zduplikowane ogłoszenia, gdy bitchat jest w tle. Domyślnie wyłączone."
+          }
+        },
+        "ps": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "په iOS 26 او وروستیو کې Live Activity ښيي، څو کله چې bitchat په شالید کې وي Bluetooth د مخکینۍ څارنې دوام ورکړي، د تکراري اعلانونو په ګډون. په تلواله توګه بند دی."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No iOS 26 e posteriores, mostra uma Live Activity para o Bluetooth manter a varredura de primeiro plano, inclusive anúncios duplicados, enquanto o bitchat está em segundo plano. Desativada por padrão."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No iOS 26 e posteriores, mostra uma Live Activity para o Bluetooth manter a procura em primeiro plano, incluindo anúncios duplicados, enquanto o bitchat está em segundo plano. Desativada por predefinição."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pe iOS 26 și ulterior arată o Live Activity, astfel încât Bluetooth să continue scanarea din prim-plan, inclusiv anunțurile duplicate, cât timp bitchat este în fundal. Dezactivată implicit."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В iOS 26 и новее показывает Live Activity, чтобы Bluetooth продолжал сканирование как на переднем плане, включая повторные объявления, пока bitchat в фоне. Выключено по умолчанию."
+          }
+        },
+        "si": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 සහ ඊට පසු, bitchat පසුබිමේ තිබියදී Bluetooth ඉදිරිපස ස්කෑන් කිරීම, අනුපිටපත් දැන්වීම් ඇතුළුව, දිගටම කරන පිණිස Live Activity පෙන්වයි. පෙරනිමියෙන් අක්‍රියයි."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На iOS 26 и новијим приказује Live Activity да би Bluetooth наставио скенирање као у првом плану, укључујући поновљене огласе, док је bitchat у позадини. Подразумевано искључено."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På iOS 26 och senare visas en Live Activity så att Bluetooth fortsätter förgrundsskanning, inklusive dubblettannonser, medan bitchat är i bakgrunden. Av som standard."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kwenye iOS 26 na baadaye, inaonyesha Live Activity ili Bluetooth iendelee kuchanganua kama mbele, pamoja na matangazo rudufu, wakati bitchat iko chinichini. Imezimwa kwa chaguo-msingi."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 மற்றும் அதற்குப் பிறகு, bitchat பின்னணியில் இருக்கும்போதும் Bluetooth முன்புல வருடலை, நகல் விளம்பரங்கள் உட்பட, தொடர ஒரு Live Activity காட்டும். இயல்பாக அணைந்துள்ளது."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 మరియు తర్వాతి సంస్కరణల్లో Live Activity చూపిస్తుంది, తద్వారా bitchat నేపథ్యంలో ఉన్నప్పుడు Bluetooth ముందు వరుస స్కాన్‌ను, నకిలీ ప్రకటనలతో సహా, కొనసాగిస్తుంది. అప్రమేయంగా ఆఫ్."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บน iOS 26 ขึ้นไป จะแสดง Live Activity เพื่อให้ Bluetooth สแกนแบบเบื้องหน้าต่อไป รวมถึงโฆษณาที่ซ้ำ ขณะที่ bitchat อยู่เบื้องหลัง ปิดไว้เป็นค่าเริ่มต้น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 ve sonrasında bir Live Activity gösterir; böylece bitchat arka plandayken Bluetooth, yinelenen duyurular dahil ön plan taramasını sürdürür. Varsayılan olarak kapalı."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На iOS 26 і новіших показує Live Activity, щоб Bluetooth продовжував сканування як на передньому плані, включно з повторними оголошеннями, поки bitchat у фоні. Вимкнено за замовчуванням."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 اور بعد میں ایک Live Activity دکھاتا ہے تاکہ bitchat پس منظر میں ہو تو بھی Bluetooth پیش منظر اسکین جاری رکھے، دہرائے اعلانات سمیت۔ طے شدہ طور پر بند۔"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 va undan keyin Live Activity ko‘rsatadi, shunda bitchat fonda bo‘lsa ham Bluetooth oldingi reja qidiruvini, takroriy e’lonlar bilan birga, davom ettiradi. Odatiy holatda o‘chiq."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trên iOS 26 trở lên, hiện một Live Activity để Bluetooth tiếp tục quét như ở nền trước, kể cả quảng cáo trùng, khi bitchat ở nền sau. Tắt theo mặc định."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iOS 26 及之後，顯示 Live Activity，讓 bitchat 在背景時 Bluetooth 仍維持前景掃描，包括重複廣播。預設關閉。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iOS 26 及更高版本上显示 Live Activity，让 bitchat 处于后台时 Bluetooth 仍保持前台扫描，包括重复广播。默认关闭。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iOS 26 及更新版本顯示 Live Activity，讓 bitchat 在背景時 Bluetooth 仍維持前景掃描，包括重複廣播。預設關閉。"
+          }
+        }
+      }
+    },
+    "app_info.settings.offline_mesh.stealth": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የሽፋን ሁነታ ይህን ያጠፋዋል፣ በመቆለፊያ ማያ ገጽ ላይ የሜሽ ክፍለ ጊዜ እንዳይታይ።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وضع التخفي يبقي هذا متوقفًا حتى لا تظهر جلسة الشبكة على شاشة القفل."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizli rejim bunu söndürür ki, kilid ekranında meş seansı görünməsin."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рэжым скрытнасці трымае гэта выключаным, каб на экране блакіроўкі не было сесіі сеткі."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скритият режим държи това изключено, за да не се вижда меш сесия на заключения екран."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "স্টেলথ মোড এটি বন্ধ রাখে, যাতে লক স্ক্রিনে মেশ সেশন না দেখায়।"
+          }
+        },
+        "ckb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دۆخی شاراوە ئەمە کوژاوە دەهێڵێتەوە تا دانیشتنێکی تۆڕ لەسەر شاشەی قوفڵ دەرنەکەوێت."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skrytý režim to nechává vypnuté, aby se na zamčené obrazovce nezobrazovala mesh relace."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skjult tilstand holder dette slået fra, så låseskærmen ikke viser en mesh-session."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Tarnmodus hält dies aus, damit der Sperrbildschirm keine Mesh-Sitzung zeigt."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η αφανής λειτουργία το κρατά ανενεργό, ώστε η οθόνη κλειδώματος να μην δείχνει συνεδρία πλέγματος."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stealth Mode keeps this off so the Lock Screen does not show a mesh session."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El modo Sigilo lo mantiene apagado para que la pantalla bloqueada no muestre una sesión de malla."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El modo Sigilo lo mantiene apagado para que la pantalla bloqueada no muestre una sesión de malla."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حالت مخفی این را خاموش نگه می‌دارد تا نشست مش روی صفحه قفل دیده نشود."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Häivetilä pitää tämän pois päältä, jotta lukitusnäyttö ei näytä mesh-istuntoa."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinapanatili itong naka-off ng Stealth Mode para walang mesh session sa Lock Screen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mode Furtif laisse ceci désactivé pour que l’écran verrouillé n’affiche pas de session de maillage."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "સ્ટેલ્થ મોડ આને બંધ રાખે છે, જેથી લૉક સ્ક્રીન પર મેશ સત્ર ન દેખાય."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yanayin boye yana barin wannan a kashe, domin allon kulle ba ya nuna zaman mesh."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מצב חמקן משאיר את זה כבוי כדי שמסך הנעילה לא יציג סשן רשת."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्टेल्थ मोड इसे बंद रखता है, ताकि लॉक स्क्रीन पर मेश सत्र न दिखे."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skriveni način to drži isključenim da zaključani zaslon ne prikazuje mesh sesiju."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A rejtett mód kikapcsolva tartja, hogy a zárolási képernyő ne mutasson mesh munkamenetet."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode Senyap membuat ini tetap nonaktif agar Layar Kunci tidak menampilkan sesi mesh."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La modalità Furtivo la tiene spenta così la schermata di blocco non mostra una sessione mesh."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ステルスモードはこれをオフのままにし、ロック画面にメッシュセッションを出さないようにします。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ფარული რეჟიმი ამას გამორთულს ტოვებს, რომ დაბლოკილ ეკრანზე მეშ სესია არ გამოჩნდეს."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жасырын режим мұны өшірулі ұстайды, құлып экранында меш сеансы көрінбеуі үшін."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "របៀបលាក់ខ្លួនរក្សាវាឱ្យនៅបិទ ដើម្បីកុំឱ្យអេក្រង់ចាក់សោបង្ហាញសម័យមេស។"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಸ್ಟೆಲ್ತ್ ಮೋಡ್ ಇದನ್ನು ಆಫ್ ಇಡುತ್ತದೆ, ಲಾಕ್ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಮೆಶ್ ಸೆಷನ್ ಕಾಣದಂತೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스텔스 모드는 잠금 화면에 메시 세션이 보이지 않도록 이 기능을 꺼 둡니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "സ്റ്റെൽത്ത് മോഡ് ഇത് ഓഫാക്കി നിർത്തുന്നു, ലോക്ക് സ്ക്രീനിൽ മെഷ് സെഷൻ കാണാതിരിക്കാൻ."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्टेल्थ मोड हे बंद ठेवते, जेणेकरून लॉक स्क्रीनवर मेश सत्र दिसणार नाही."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mod Senyap memastikan ini kekal dimatikan supaya Skrin Kunci tidak menunjukkan sesi mesh."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ဖုံးကွယ်မုဒ်က ဒါကို ပိတ်ထားပြီး လော့ခ်မျက်နှာပြင်တွင် မက်ရှ် စက်ရှင် မပေါ်စေပါ။"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skjult modus holder dette av, slik at låseskjermen ikke viser en mesh-økt."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्टेल्थ मोडले यसलाई बन्द राख्छ, ताकि लक स्क्रिनमा मेष सत्र नदेखियोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De onzichtbare modus houdt dit uit, zodat het toegangsscherm geen mesh-sessie toont."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਸਟੈਲਥ ਮੋਡ ਇਸਨੂੰ ਬੰਦ ਰੱਖਦਾ ਹੈ, ਤਾਂ ਜੋ ਲੌਕ ਸਕ੍ਰੀਨ ਉੱਤੇ ਮੈਸ਼ ਸੈਸ਼ਨ ਨਾ ਦਿਖੇ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tryb ukryty zostawia to wyłączone, aby ekran blokady nie pokazywał sesji siatki."
+          }
+        },
+        "ps": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پټ حالت دا بند ساتي، څو د قفل سکرین د مېش ناسته ونه ښيي."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O modo Furtivo mantém isto desativado para a Tela Bloqueada não mostrar uma sessão de malha."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O modo Furtivo mantém isto desativado para o Ecrã Bloqueado não mostrar uma sessão de malha."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modul ascuns ține asta oprit, ca ecranul de blocare să nu arate o sesiune mesh."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрытный режим держит это выключенным, чтобы на экране блокировки не было сессии сети."
+          }
+        },
+        "si": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "සැඟවුණු ප්‍රකාරය මෙය අක්‍රියව තබයි, අගුළු තිරයේ මෙෂ් සැසියක් නොපෙන්වීමට."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скривени режим држи ово искљученим да закључани екран не прикаже меш сесију."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smygläget håller detta av så att låsskärmen inte visar en mesh-session."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hali ya kujificha huiacha imezimwa ili Skrini ya Kufunga isionyeshe kipindi cha mesh."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "மறைவு பயன்முறை இதை அணைத்தே வைக்கும், பூட்டுத்திரையில் மெஷ் அமர்வு தெரியாமல்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "స్టెల్త్ మోడ్ దీన్ని ఆఫ్‌లో ఉంచుతుంది, లాక్ స్క్రీన్‌పై మెష్ సెషన్ కనిపించకుండా."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โหมดซ่อนตัวปิดสิ่งนี้ไว้ เพื่อไม่ให้หน้าจอล็อกแสดงเซสชันเมช"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizli mod bunu kapalı tutar, kilit ekranı bir mesh oturumu göstermesin diye."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прихований режим тримає це вимкненим, щоб на екрані блокування не було сесії мережі."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پوشیدہ وضع اسے بند رکھتی ہے تاکہ لاک اسکرین پر میش سیشن نہ دکھے۔"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yashirin rejim buni o‘chiq saqlaydi, qulf ekranida mesh seansi ko‘rinmasin."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chế độ Ẩn danh giữ mục này tắt để Màn hình khóa không hiện phiên mesh."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱身模式會保持關閉，以免鎖定畫面顯示網狀工作階段。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐身模式会保持此项关闭，以免锁定屏幕显示网状会话。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱身模式會保持關閉，以免鎖定畫面顯示網狀工作階段。"
+          }
+        }
+      }
     }
   },
   "version": "1.1"

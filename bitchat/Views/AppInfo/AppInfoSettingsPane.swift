@@ -542,6 +542,41 @@ extension AppInfoView {
                                 .bitchatFont(size: 11)
                                 .foregroundColor(secondaryTextColor)
                         }
+                        #if os(iOS)
+                        if OfflineMeshSessionPolicy.isSupportedOnThisProcess() {
+                            Divider().opacity(0.35)
+                            settingToggle(
+                                title: Text(String(
+                                    localized: "app_info.settings.offline_mesh.title",
+                                    defaultValue: "Offline mesh session",
+                                    comment: "Settings toggle title for the opt-in iOS 26 Live Activity that keeps Bluetooth mesh scanning responsive in the background"
+                                )),
+                                subtitle: Text(String(
+                                    localized: "app_info.settings.offline_mesh.subtitle",
+                                    defaultValue: "On iOS 26 and later, shows a Live Activity so Bluetooth keeps foreground scanning, including duplicate advertisements, while bitchat is in the background. Off by default.",
+                                    comment: "Settings toggle subtitle explaining the opt-in offline mesh Live Activity"
+                                )),
+                                isOn: Binding(
+                                    get: { privacyMode != .stealth && offlineMeshSessionEnabled },
+                                    set: { enabled in
+                                        offlineMeshSessionEnabled = enabled
+                                        OfflineMeshSessionSettings.setEnabled(enabled)
+                                    }
+                                )
+                            )
+                            .disabled(privacyMode == .stealth)
+                            .accessibilityIdentifier("bitchat.settings.offline_mesh_session")
+                            if privacyMode == .stealth {
+                                Text(String(
+                                    localized: "app_info.settings.offline_mesh.stealth",
+                                    defaultValue: "Stealth Mode keeps this off so the Lock Screen does not show a mesh session.",
+                                    comment: "Note under the offline mesh session toggle while Stealth Mode forces it off"
+                                ))
+                                .bitchatFont(size: 11)
+                                .foregroundColor(secondaryTextColor)
+                            }
+                        }
+                        #endif
                     }
 
                     relaySettingsCard

@@ -207,6 +207,9 @@ extension ChatViewModel {
         ChatViewModelBootstrapper.deleteRetiredUserDefaults(from: userDefaults)
         MeshEchoSettings.reset(in: userDefaults)
         NotificationPrivacySettings.reset(in: userDefaults)
+        #if os(iOS)
+        OfflineMeshSessionSettings.resetForPanic(in: userDefaults)
+        #endif
         // The spam filter keeps recent message text and sender keys for its repeat checks
         SpamFilterSettings.reset(in: userDefaults, filter: spamFilter)
         ComposerDraftStore.reset()
