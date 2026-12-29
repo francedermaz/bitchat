@@ -17,6 +17,9 @@ final class GroupMessageInbox {
     private let now: () -> Date
     private let crewRadarStore: CrewRadarStore
     private let onRouteLearned: @MainActor () -> Void
+    /// Called for a user-visible group message, including a duplicate, so the
+    /// receiver can ack without inserting a second row.
+    private let onAcceptedForAck: @MainActor (BitchatGroup, String, GroupMember) -> Void
     private var buffer = GroupMessageBuffer()
     private var lastKeySyncRequestAt: [SyncTarget: Date] = [:]
     private var isDrainingBufferedMessages = false
@@ -25,12 +28,14 @@ final class GroupMessageInbox {
         context: (any ChatGroupContext)?,
         now: @escaping () -> Date,
         crewRadarStore: CrewRadarStore = .shared,
-        onRouteLearned: @escaping @MainActor () -> Void
+        onRouteLearned: @escaping @MainActor () -> Void,
+        onAcceptedForAck: @escaping @MainActor (BitchatGroup, String, GroupMember) -> Void = { _, _, _ in }
     ) {
         self.context = context
         self.now = now
         self.crewRadarStore = crewRadarStore
         self.onRouteLearned = onRouteLearned
+        self.onAcceptedForAck = onAcceptedForAck
     }
 
     func resetForPanic() {
@@ -195,10 +200,13 @@ final class GroupMessageInbox {
         )
 
         if context.absorbFinalizedGroupVoiceNote(message, in: groupPeerID) {
+            onAcceptedForAck(group, plaintext.messageID, member)
             return true
         }
 
-        guard context.appendPrivateMessage(message, to: groupPeerID) else { return true }
+        let inserted = context.appendPrivateMessage(message, to: groupPeerID)
+        onAcceptedForAck(group, plaintext.messageID, member)
+        guard inserted else { return true }
 
         let isViewing = context.isAppActive && context.selectedPrivateChatPeer == groupPeerID
         if !isViewing {

@@ -33,6 +33,14 @@ final class GroupOutboxStore {
         let createdAt: Date
         /// Delivery attempts made per pending member while a DM relay was connected.
         var attemptsByMember: [String: Int]
+        /// Members who should acknowledge this message over the mesh.
+        /// Empty for entries written before per-member acks, which keep the
+        /// old single flood.
+        var meshRecipientFingerprints: Set<String>
+        /// Members whose encrypted delivery ack has been verified.
+        var meshAckedFingerprints: Set<String>
+        /// Mesh rebroadcasts already spent per recipient. Caps retries across relaunch.
+        var meshAttemptsByMember: [String: Int]
 
         private enum CodingKeys: String, CodingKey {
             case groupID
@@ -45,6 +53,9 @@ final class GroupOutboxStore {
             case attemptsByMember
             /// Legacy entry-wide attempt counter decoded for backwards compatibility.
             case sendAttempts
+            case meshRecipientFingerprints
+            case meshAckedFingerprints
+            case meshAttemptsByMember
         }
 
         init(
@@ -55,7 +66,10 @@ final class GroupOutboxStore {
             hadMeshDeliveryAtSend: Bool,
             hadAnyNostrConfirmation: Bool = false,
             createdAt: Date,
-            attemptsByMember: [String: Int] = [:]
+            attemptsByMember: [String: Int] = [:],
+            meshRecipientFingerprints: Set<String> = [],
+            meshAckedFingerprints: Set<String> = [],
+            meshAttemptsByMember: [String: Int] = [:]
         ) {
             self.groupID = groupID
             self.messageID = messageID
@@ -66,6 +80,9 @@ final class GroupOutboxStore {
             self.hadAnyNostrConfirmation = hadAnyNostrConfirmation
             self.createdAt = createdAt
             self.attemptsByMember = attemptsByMember
+            self.meshRecipientFingerprints = meshRecipientFingerprints
+            self.meshAckedFingerprints = meshAckedFingerprints
+            self.meshAttemptsByMember = meshAttemptsByMember
         }
 
         init(from decoder: Decoder) throws {
@@ -88,6 +105,9 @@ final class GroupOutboxStore {
             } else {
                 attemptsByMember = [:]
             }
+            meshRecipientFingerprints = try container.decodeIfPresent(Set<String>.self, forKey: .meshRecipientFingerprints) ?? []
+            meshAckedFingerprints = try container.decodeIfPresent(Set<String>.self, forKey: .meshAckedFingerprints) ?? []
+            meshAttemptsByMember = try container.decodeIfPresent([String: Int].self, forKey: .meshAttemptsByMember) ?? [:]
         }
 
         func encode(to encoder: Encoder) throws {
@@ -100,6 +120,9 @@ final class GroupOutboxStore {
             try container.encode(hadAnyNostrConfirmation, forKey: .hadAnyNostrConfirmation)
             try container.encode(createdAt, forKey: .createdAt)
             try container.encode(attemptsByMember, forKey: .attemptsByMember)
+            try container.encode(meshRecipientFingerprints, forKey: .meshRecipientFingerprints)
+            try container.encode(meshAckedFingerprints, forKey: .meshAckedFingerprints)
+            try container.encode(meshAttemptsByMember, forKey: .meshAttemptsByMember)
         }
     }
 
@@ -107,6 +130,15 @@ final class GroupOutboxStore {
     static let maxTotalMessages = 400
     static let messageTTLSeconds: TimeInterval = 24 * 60 * 60
     static let maxSendAttempts = 8
+    /// Mesh rebroadcasts per recipient, including the first flood. Independent of Nostr.
+    static let maxMeshDeliveryAttempts = 8
+
+    /// True when this entry is tracking mesh recipients who have not acked.
+    /// An empty recipient set is the pre-ack outbox: Nostr completion still finishes it.
+    static func hasOutstandingMeshAck(_ entry: Entry) -> Bool {
+        !entry.meshRecipientFingerprints.isEmpty
+            && !entry.meshRecipientFingerprints.isSubset(of: entry.meshAckedFingerprints)
+    }
 
     private nonisolated static let encryptionKeychainKey = "groupOutboxEncryptionKey"
 
@@ -272,9 +304,11 @@ final class GroupOutboxStore {
         persist()
     }
 
-    /// Marks `memberFingerprint` as confirmed for `messageID`. Returns the
-    /// updated entry (or nil if the entry is now complete and removed) along
-    /// with whether this was the first confirmation for the message.
+    /// Marks one Nostr relay `OK`. That is not a recipient acknowledgement.
+    /// The entry stays while a tracked mesh recipient has not acked, even
+    /// after every relay copy has been accepted. Legacy entries with no mesh
+    /// recipient set still leave the queue on the last relay `OK`, and only
+    /// those report `shouldMarkSent`.
     @discardableResult
     func markDelivered(
         messageID: String,
@@ -291,8 +325,9 @@ final class GroupOutboxStore {
         entry.attemptsByMember.removeValue(forKey: memberFingerprint)
         let wasFirstNostrConfirm = !entry.hadAnyNostrConfirmation
         entry.hadAnyNostrConfirmation = true
+        let legacy = entry.meshRecipientFingerprints.isEmpty
         let remaining: Entry?
-        if entry.pendingMemberFingerprints.isEmpty {
+        if entry.pendingMemberFingerprints.isEmpty && !Self.hasOutstandingMeshAck(entry) {
             entries.remove(at: idx)
             remaining = nil
         } else {
@@ -300,7 +335,48 @@ final class GroupOutboxStore {
             remaining = entry
         }
         persist()
-        return (remaining, wasFirstNostrConfirm)
+        return (remaining, legacy && wasFirstNostrConfirm)
+    }
+
+    /// Records a verified mesh ack. Returns the new reached/total counts when
+    /// the fingerprint was one of the original recipients, otherwise nil.
+    /// A repeat ack does not change the counts' "changed" signal: `changed`
+    /// is false when the member was already recorded.
+    @discardableResult
+    func acknowledgeMeshMember(
+        messageID: String,
+        groupID: Data,
+        memberFingerprint: String
+    ) -> (reached: Int, total: Int, changed: Bool)? {
+        guard let idx = entries.firstIndex(where: { $0.groupID == groupID && $0.messageID == messageID }) else {
+            return nil
+        }
+        guard entries[idx].meshRecipientFingerprints.contains(memberFingerprint) else { return nil }
+        let changed = entries[idx].meshAckedFingerprints.insert(memberFingerprint).inserted
+        let reached = entries[idx].meshAckedFingerprints.count
+        let total = entries[idx].meshRecipientFingerprints.count
+        if changed && !Self.hasOutstandingMeshAck(entries[idx]) && entries[idx].pendingMemberFingerprints.isEmpty {
+            entries.remove(at: idx)
+            persist()
+        } else if changed {
+            persist()
+        }
+        return (reached, total, changed)
+    }
+
+    /// Counts one mesh transmission toward the per-member cap. No-ops for
+    /// fingerprints that were not original mesh recipients.
+    func recordMeshAttempts(messageID: String, groupID: Data, fingerprints: Set<String>) {
+        guard let idx = entries.firstIndex(where: { $0.groupID == groupID && $0.messageID == messageID }),
+              !fingerprints.isEmpty else { return }
+        var changed = false
+        for fingerprint in fingerprints where entries[idx].meshRecipientFingerprints.contains(fingerprint) {
+            entries[idx].meshAttemptsByMember[fingerprint, default: 0] += 1
+            changed = true
+        }
+        if changed {
+            persist()
+        }
     }
 
     /// Increments the confirmed-relay failure count for `memberFingerprint`.
@@ -322,7 +398,7 @@ final class GroupOutboxStore {
         if nextAttempts >= Self.maxSendAttempts {
             entries[idx].pendingMemberFingerprints.remove(memberFingerprint)
             entries[idx].attemptsByMember.removeValue(forKey: memberFingerprint)
-            if entries[idx].pendingMemberFingerprints.isEmpty {
+            if entries[idx].pendingMemberFingerprints.isEmpty && !Self.hasOutstandingMeshAck(entries[idx]) {
                 let dropped = entries.remove(at: idx)
                 persist()
                 return dropped
@@ -354,12 +430,15 @@ final class GroupOutboxStore {
                 changed = true
                 continue
             }
+            let hadVerifiedMeshAck = !entry.meshAckedFingerprints.isEmpty
             let obsoleteEpoch = currentEpochs[entry.groupID].map { epoch in
                 entry.epoch != epoch
             } ?? false
             if obsoleteEpoch || now.timeIntervalSince(entry.createdAt) > Self.messageTTLSeconds {
                 changed = true
-                if !entry.hadMeshDelivery && !entry.hadAnyNostrConfirmation {
+                let meshTracked = !entry.meshRecipientFingerprints.isEmpty
+                let neverAcked = !hadVerifiedMeshAck
+                if neverAcked && (meshTracked || (!entry.hadMeshDelivery && !entry.hadAnyNostrConfirmation)) {
                     failedEntries.append(entry)
                 }
                 continue
@@ -370,9 +449,16 @@ final class GroupOutboxStore {
                 entry.pendingMemberFingerprints = filteredMembers
                 entry.attemptsByMember = entry.attemptsByMember.filter { filteredMembers.contains($0.key) }
             }
-            if entry.pendingMemberFingerprints.isEmpty {
+            let filteredMesh = entry.meshRecipientFingerprints.intersection(validMembers)
+            if filteredMesh != entry.meshRecipientFingerprints {
                 changed = true
-                if !entry.hadMeshDelivery && !entry.hadAnyNostrConfirmation {
+                entry.meshRecipientFingerprints = filteredMesh
+                entry.meshAckedFingerprints = entry.meshAckedFingerprints.intersection(filteredMesh)
+                entry.meshAttemptsByMember = entry.meshAttemptsByMember.filter { filteredMesh.contains($0.key) }
+            }
+            if entry.pendingMemberFingerprints.isEmpty && !Self.hasOutstandingMeshAck(entry) {
+                changed = true
+                if !entry.hadMeshDelivery && !entry.hadAnyNostrConfirmation && !hadVerifiedMeshAck {
                     failedEntries.append(entry)
                 }
                 continue

@@ -20,6 +20,11 @@ final class GroupMessageDelivery {
     private var inFlightDeliveries: Set<DeliveryID> = []
     private var retryTask: Task<Void, Never>?
     private var wipeGeneration: UInt64 = 0
+    /// Per-message mesh ack ledger. The outbox copy survives relaunch; this
+    /// one drives the bubble and the retry cooldown for the current process.
+    private var meshLedgers: [String: GroupMemberDeliverySnapshot] = [:]
+    private var meshRetryAt: [DeliveryID: Date] = [:]
+    private var memberDeliveryLines: [String: String] = [:]
     /// Cached bidirectional Ed25519 + BIP-340 Schnorr proof binding our current
     /// signing key and Nostr identity, regenerated whenever either key changes.
     private var cachedSignedNostrBinding: (signingKey: Data, nostrPubkeyHex: String, binding: GroupCrypto.SignedNostrBinding)?
@@ -45,6 +50,10 @@ final class GroupMessageDelivery {
         retryTask?.cancel()
         retryTask = nil
         inFlightDeliveries.removeAll()
+        meshLedgers.removeAll()
+        meshRetryAt.removeAll()
+        memberDeliveryLines.removeAll()
+        lastAckSentAt.removeAll()
         cachedSignedNostrBinding = nil
         context?.groupOutboxStore?.wipe()
     }
@@ -64,8 +73,8 @@ final class GroupMessageDelivery {
 
     /// Floods the mesh and queues a Nostr copy for every other member. The
     /// local echo is `.sent` when a member is on mesh (or nobody else is in
-    /// the group), else `.sending` until the first relay `OK`. Group messages
-    /// have no per-member acknowledgments in v1.
+    /// the group), else `.sending` until the first relay `OK` or the first
+    /// encrypted member ack. A mesh flood is not itself an acknowledgement.
     func sendGroupMessage(_ content: String, to groupPeerID: PeerID) {
         guard let context, !content.isEmpty, content.count <= TransportConfig.maxMessageLength else { return }
         guard let group = context.groupStore.group(for: groupPeerID),
@@ -106,6 +115,7 @@ final class GroupMessageDelivery {
 
         let myFingerprint = context.myNoiseFingerprint()
         let otherMembers = group.members.filter { $0.fingerprint != myFingerprint }
+        rememberMeshRecipients(messageID: messageID, members: otherMembers, group: group)
         let anyMeshConnected = otherMembers.contains { context.connectedPeerID(forFingerprint: $0.fingerprint) != nil }
         let hasDurableOutbox = context.groupOutboxStore != nil
         // When nobody is on BLE mesh right now, start in `.sending`: the
@@ -234,6 +244,7 @@ final class GroupMessageDelivery {
 
         let myFingerprint = context.myNoiseFingerprint()
         let otherMembers = group.members.filter { $0.fingerprint != myFingerprint }
+        rememberMeshRecipients(messageID: messageID, members: otherMembers, group: group)
         let anyMeshConnected = otherMembers.contains { context.connectedPeerID(forFingerprint: $0.fingerprint) != nil }
         let nostrTargetPubkeys = otherMembers.compactMap { context.resolvedNostrPubkeyHex(for: $0) }
         let anyNostrRoute = !nostrTargetPubkeys.isEmpty
@@ -279,7 +290,8 @@ final class GroupMessageDelivery {
         if safeLocation != nil {
             // Privacy invariant: check-ins carrying exact GPS coordinates are
             // sent immediately in RAM only (never written to disk outbox) and
-            // update delivery status only after real relay confirmation/failure.
+            // are not marked delivered because a relay accepted the gift wrap.
+            noteInitialMeshAttempt(messageID: messageID, groupID: group.groupID, members: otherMembers, now: timestamp)
             if canAttemptConfirmedDirectNostr {
                 sendConfirmedDirectNostrFanout(
                     sealed: sealed,
@@ -303,29 +315,68 @@ final class GroupMessageDelivery {
     // MARK: - Durable delivery
 
     /// Re-offer locally queued messages when a group member comes back into
-    /// range. Gossip can also backfill them using the same signed message ID.
+    /// range. Tracked mesh recipients are retried only while under the attempt
+    /// cap and outside the cooldown, one broadcast per flush. Legacy entries
+    /// with no mesh recipient set keep the old single flood.
     func flushPendingMeshDeliveries(now: Date) {
         guard let context, let outbox = context.groupOutboxStore, !outbox.entries.isEmpty else { return }
         var connectedMembersByGroup: [Data: Set<String>] = [:]
         var sentIDsByGroup: [Data: Set<String>] = [:]
-        for entry in outbox.entries where !entry.hadMeshDelivery {
+        var attemptsByMessage: [(messageID: String, groupID: Data, fingerprints: Set<String>)] = []
+        for entry in outbox.entries {
             guard now.timeIntervalSince(entry.createdAt) <= GroupOutboxStore.messageTTLSeconds,
-                  let group = context.groupStore.group(withID: entry.groupID) else { continue }
+                  let group = context.groupStore.group(withID: entry.groupID),
+                  entry.epoch == group.epoch else { continue }
+            restoreMeshLedgerIfNeeded(messageID: entry.messageID, group: group, now: now)
             if connectedMembersByGroup[group.groupID] == nil {
                 connectedMembersByGroup[group.groupID] = Set(group.members.compactMap { member in
                     context.connectedPeerID(forFingerprint: member.fingerprint) == nil ? nil : member.fingerprint
                 })
             }
-            guard let connected = connectedMembersByGroup[group.groupID],
-                  !entry.pendingMemberFingerprints.isDisjoint(with: connected),
-                  entry.epoch == group.epoch else { continue }
+            guard let connected = connectedMembersByGroup[group.groupID] else { continue }
+            let meshTracked = !entry.meshRecipientFingerprints.isEmpty
+            let legacyFirstFlood = !meshTracked
+                && !entry.hadMeshDelivery
+                && !entry.pendingMemberFingerprints.isDisjoint(with: connected)
+            let outstanding = entry.meshRecipientFingerprints.subtracting(entry.meshAckedFingerprints)
+            let eligible = Set(outstanding.filter { fingerprint in
+                (entry.meshAttemptsByMember[fingerprint] ?? 0) < GroupOutboxStore.maxMeshDeliveryAttempts
+            })
+            var lastRetry: [String: Date] = [:]
+            for fingerprint in eligible {
+                let key = DeliveryID(groupID: entry.groupID, messageID: entry.messageID, fingerprint: fingerprint)
+                if let at = meshRetryAt[key] { lastRetry[fingerprint] = at }
+            }
+            let due = GroupMemberDeliveryPolicy.retryFingerprints(
+                outstanding: eligible,
+                reachable: connected,
+                lastRetryAt: lastRetry,
+                now: now
+            )
+            guard legacyFirstFlood || !due.isEmpty else { continue }
             context.broadcastGroupMessagePayload(entry.payload)
-            sentIDsByGroup[group.groupID, default: []].insert(entry.messageID)
-            if !entry.hadAnyNostrConfirmation {
+            sentIDsByGroup[entry.groupID, default: []].insert(entry.messageID)
+            let attempted = meshTracked ? due : Set<String>()
+            if !attempted.isEmpty {
+                attemptsByMessage.append((entry.messageID, entry.groupID, attempted))
+            }
+            for fingerprint in attempted {
+                let key = DeliveryID(groupID: entry.groupID, messageID: entry.messageID, fingerprint: fingerprint)
+                meshRetryAt[key] = now
+            }
+            let firstMeshFlood = meshTracked && !entry.hadMeshDelivery && !due.isEmpty
+            if entry.meshAckedFingerprints.isEmpty && !entry.hadAnyNostrConfirmation && (legacyFirstFlood || firstMeshFlood) {
                 context.setPrivateMessageDeliveryStatus(.sent, forMessageID: entry.messageID)
             }
         }
         outbox.markMeshDeliveries(sentIDsByGroup)
+        for attempt in attemptsByMessage {
+            outbox.recordMeshAttempts(
+                messageID: attempt.messageID,
+                groupID: attempt.groupID,
+                fingerprints: attempt.fingerprints
+            )
+        }
     }
 
     /// Flushes any queued group Nostr deliveries over currently connected DM
@@ -428,6 +479,158 @@ final class GroupMessageDelivery {
             }
         }
     }
+
+    func memberDeliveryDetail(forMessageID messageID: String) -> String? {
+        memberDeliveryLines[messageID]
+    }
+
+    /// Sends a rate-limited encrypted ack after a group message was accepted.
+    /// A duplicate presentation does not create a second row; the ack may
+    /// still be repeated once the cooldown has elapsed so a sender retry
+    /// can complete.
+    func noteAcceptedForAck(group: BitchatGroup, messageID: String, member: GroupMember) {
+        guard let context else { return }
+        let now = Date()
+        guard GroupMemberDeliveryPolicy.shouldSendAck(lastSentAt: lastAckSentAt[messageID], now: now) else { return }
+        guard let key = context.groupStore.key(forGroupID: group.groupID),
+              let payload = GroupDeliveryAck.seal(
+                messageID: messageID,
+                ackerFingerprint: context.myNoiseFingerprint(),
+                groupID: group.groupID,
+                epoch: group.epoch,
+                key: key,
+                sign: { [weak context] data in context?.signWithNoiseKey(data) }
+              ) else { return }
+        lastAckSentAt[messageID] = now
+        if lastAckSentAt.count > 512 {
+            lastAckSentAt.removeAll(keepingCapacity: false)
+            lastAckSentAt[messageID] = now
+        }
+        context.broadcastGroupMessagePayload(payload)
+        if let pubkeyHex = context.resolvedNostrPubkeyHex(for: member) {
+            context.sendGroupMessageViaNostr(payload, toPubkeyHex: pubkeyHex)
+        }
+    }
+
+    /// Verifies an inbound delivery ack and moves that member to acknowledged.
+    func handleDeliveryAck(_ payload: Data, now: Date) {
+        guard let context,
+              let envelope = GroupMessageEnvelope.decode(payload),
+              envelope.isDeliveryAck,
+              let group = context.groupStore.group(withID: envelope.groupID),
+              envelope.epoch == group.epoch,
+              let key = context.groupStore.key(forGroupID: group.groupID),
+              let ack = GroupDeliveryAck.open(envelope, key: key) else { return }
+        guard ack.ackerFingerprint != context.myNoiseFingerprint(),
+              let member = group.members.first(where: { $0.fingerprint == ack.ackerFingerprint }) else { return }
+        let content = GroupDeliveryAck.signingContent(
+            groupID: group.groupID,
+            epoch: group.epoch,
+            messageID: ack.messageID,
+            ackerFingerprint: Data(hexString: ack.ackerFingerprint) ?? Data()
+        )
+        guard GroupCrypto.verify(signature: ack.signature, for: content, publicKey: member.signingKey) else { return }
+        restoreMeshLedgerIfNeeded(messageID: ack.messageID, group: group, now: now)
+        guard var ledger = meshLedgers[ack.messageID],
+              ledger.expected.contains(ack.ackerFingerprint) else { return }
+        let result = GroupMemberDeliveryPolicy.acknowledge(ledger, fingerprint: ack.ackerFingerprint)
+        guard result.changed else { return }
+        ledger = result.snapshot
+        meshLedgers[ack.messageID] = ledger
+        _ = context.groupOutboxStore?.acknowledgeMeshMember(
+            messageID: ack.messageID,
+            groupID: group.groupID,
+            memberFingerprint: ack.ackerFingerprint
+        )
+        publishMemberDelivery(messageID: ack.messageID, snapshot: ledger, group: group, now: now, updateStatus: true)
+    }
+
+    /// Rebuilds the in-memory ledger from the durable outbox after this
+    /// process is relaunched. Retries already read the outbox directly; the
+    /// bubble and a late ack need the same sets back in memory.
+    private func restoreMeshLedgerIfNeeded(messageID: String, group: BitchatGroup, now: Date) {
+        guard meshLedgers[messageID] == nil,
+              let entry = context?.groupOutboxStore?.entries.first(where: {
+                  $0.groupID == group.groupID && $0.messageID == messageID
+              }),
+              !entry.meshRecipientFingerprints.isEmpty else {
+            if memberDeliveryLines[messageID] == nil, let snapshot = meshLedgers[messageID] {
+                memberDeliveryLines[messageID] = GroupMemberDeliveryPolicy.recipientLines(
+                    snapshot,
+                    names: nicknames(in: group)
+                )
+            }
+            return
+        }
+        let snapshot = GroupMemberDeliverySnapshot(
+            expected: entry.meshRecipientFingerprints,
+            acknowledged: entry.meshAckedFingerprints.intersection(entry.meshRecipientFingerprints)
+        )
+        meshLedgers[messageID] = snapshot
+        publishMemberDelivery(
+            messageID: messageID,
+            snapshot: snapshot,
+            group: group,
+            now: now,
+            updateStatus: !snapshot.acknowledged.isEmpty
+        )
+    }
+
+    private func publishMemberDelivery(
+        messageID: String,
+        snapshot: GroupMemberDeliverySnapshot,
+        group: BitchatGroup,
+        now: Date,
+        updateStatus: Bool
+    ) {
+        let names = nicknames(in: group)
+        memberDeliveryLines[messageID] = GroupMemberDeliveryPolicy.recipientLines(snapshot, names: names)
+        guard updateStatus else { return }
+        context?.setPrivateMessageDeliveryStatus(
+            GroupMemberDeliveryPolicy.status(snapshot, now: now, names: names),
+            forMessageID: messageID
+        )
+    }
+
+    private func nicknames(in group: BitchatGroup) -> [String: String] {
+        var names: [String: String] = [:]
+        names.reserveCapacity(group.members.count)
+        for member in group.members where names[member.fingerprint] == nil {
+            names[member.fingerprint] = member.nickname
+        }
+        return names
+    }
+
+    private var lastAckSentAt: [String: Date] = [:]
+
+    private func isTrackingMeshRecipients(_ messageID: String) -> Bool {
+        meshLedgers[messageID].map { !$0.expected.isEmpty } ?? false
+    }
+
+    private func rememberMeshRecipients(messageID: String, members: [GroupMember], group: BitchatGroup) {
+        let snapshot = GroupMemberDeliverySnapshot.tracking(members.map(\.fingerprint))
+        meshLedgers[messageID] = snapshot
+        memberDeliveryLines[messageID] = GroupMemberDeliveryPolicy.recipientLines(snapshot, names: nicknames(in: group))
+    }
+
+    /// The send itself is the first attempt for members already on the mesh.
+    /// Without this stamp the outbox flush would flood again immediately.
+    private func noteInitialMeshAttempt(
+        messageID: String,
+        groupID: Data,
+        members: [GroupMember],
+        now: Date
+    ) {
+        guard let context else { return }
+        var connected: Set<String> = []
+        for member in members {
+            guard context.connectedPeerID(forFingerprint: member.fingerprint) != nil else { continue }
+            let key = DeliveryID(groupID: groupID, messageID: messageID, fingerprint: member.fingerprint)
+            meshRetryAt[key] = now
+            connected.insert(member.fingerprint)
+        }
+        context.groupOutboxStore?.recordMeshAttempts(messageID: messageID, groupID: groupID, fingerprints: connected)
+    }
 }
 
 private extension GroupMessageDelivery {
@@ -457,11 +660,13 @@ private extension GroupMessageDelivery {
                 payload: sealed,
                 pendingMemberFingerprints: Set(otherMembers.map(\.fingerprint)),
                 hadMeshDeliveryAtSend: hadMeshDelivery,
-                createdAt: timestamp
+                createdAt: timestamp,
+                meshRecipientFingerprints: Set(otherMembers.map(\.fingerprint))
             ))
-            for dropped in evicted where !dropped.hadMeshDelivery && !dropped.hadAnyNostrConfirmation {
+            for dropped in evicted where !dropped.hadMeshDelivery && !dropped.hadAnyNostrConfirmation && dropped.meshAckedFingerprints.isEmpty {
                 markGroupMessageFailed(dropped.messageID)
             }
+            noteInitialMeshAttempt(messageID: messageID, groupID: groupID, members: otherMembers, now: timestamp)
             requestFlush(timestamp)
         } else {
             for member in otherMembers {
@@ -504,7 +709,9 @@ private extension GroupMessageDelivery {
                 if accepted {
                     if !anyConfirmed {
                         anyConfirmed = true
-                        if !hadMeshDelivery {
+                        // A relay OK is not a recipient ack. Mesh-tracked messages
+                        // stay `.sending` until a member's signed ack arrives.
+                        if !hadMeshDelivery && !self.isTrackingMeshRecipients(messageID) {
                             context.setPrivateMessageDeliveryStatus(.sent, forMessageID: messageID)
                         }
                     }

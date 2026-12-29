@@ -204,6 +204,7 @@ struct TextMessageView: View, Equatable {
                         message: message,
                         visibility: metadataVisibility,
                         deliveryStatus: deliveryStatus,
+                        recipientDetail: conversationUIModel.groupMemberDeliveryDetail(forMessageID: message.id),
                         showDeliveryDetail: $showDeliveryDetail
                     )
                 }
@@ -282,7 +283,11 @@ struct TextMessageView: View, Equatable {
             }
 
             if showsDeliveryStatus {
-                MessageDeliveryDetailCaption(status: deliveryStatus, showDetail: showDeliveryDetail)
+                MessageDeliveryDetailCaption(
+                    status: deliveryStatus,
+                    showDetail: showDeliveryDetail,
+                    recipientDetail: conversationUIModel.groupMemberDeliveryDetail(forMessageID: message.id)
+                )
                     .padding(.top, 2)
             }
             

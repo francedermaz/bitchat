@@ -195,10 +195,13 @@ struct MessageDeliveryDetailCaption: View {
     @ThemedPalette private var palette
     let status: DeliveryStatus
     let showDetail: Bool
+    /// Per-recipient lines ("Ana ✓") when a group message is tracking acks.
+    var recipientDetail: String? = nil
 
     var body: some View {
+        let text = recipientDetail ?? status.bitchatDescription
         if case .failed = status {
-            Text(verbatim: status.bitchatDescription)
+            Text(verbatim: text)
                 .bitchatFont(size: 11)
                 .foregroundColor(Color.red.opacity(0.9))
                 .fixedSize(horizontal: false, vertical: true)
@@ -207,8 +210,8 @@ struct MessageDeliveryDetailCaption: View {
                 .bitchatFont(size: 11)
                 .foregroundColor(Color.orange.opacity(0.85))
                 .fixedSize(horizontal: false, vertical: true)
-        } else if showDetail {
-            Text(verbatim: status.bitchatDescription)
+        } else if showDetail || recipientDetail != nil {
+            Text(verbatim: text)
                 .bitchatFont(size: 11)
                 .foregroundColor(palette.secondary)
                 .fixedSize(horizontal: false, vertical: true)

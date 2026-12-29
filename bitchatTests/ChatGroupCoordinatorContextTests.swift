@@ -80,9 +80,14 @@ private final class MockChatGroupContext: ChatGroupContext {
     func sendGroupKeyUpdatePayload(_ payload: Data, to peerID: PeerID) { meshKeyUpdates.append((payload, peerID)) }
     var isStealthMode: Bool = false
     var broadcastedGroupPayloads: [Data] = []
+    private(set) var nostrGroupMessages: [(payload: Data, pubkeyHex: String)] = []
 
     func broadcastGroupMessagePayload(_ payload: Data) {
         broadcastedGroupPayloads.append(payload)
+    }
+
+    func sendGroupMessageViaNostr(_ payload: Data, toPubkeyHex pubkeyHex: String) {
+        nostrGroupMessages.append((payload, pubkeyHex))
     }
     func sendGroupStateViaNostrConfirmed(
         _ payload: Data,
@@ -638,13 +643,22 @@ struct ChatGroupCoordinatorContextTests {
         #expect(reloadedOutbox.entries.count == 1)
         context.groupOutboxStore = reloadedOutbox
 
-        // Relays come online -> flush confirms delivery to both members and advances `.sending` -> `.sent`.
+        // Relays coming online is not delivery. The mesh copy stays queued
+        // until each member acks or the entry expires.
         context.dmRelayConnected = true
         coordinator.flushPendingNostrDeliveries()
 
         #expect(Set(context.confirmedNostrSends.map(\.pubkeyHex)) == [creatorNostrHex, memberNostrHex])
-        #expect(reloadedOutbox.entries.isEmpty)
-        #expect(context.deliveryStatusUpdates.contains { $0.messageID == echoed.id && $0.status == .sent })
+        let stillQueued = try #require(reloadedOutbox.entries.first)
+        #expect(stillQueued.pendingMemberFingerprints.isEmpty)
+        #expect(stillQueued.meshRecipientFingerprints == [creator.fingerprint, member.fingerprint])
+        #expect(stillQueued.meshAckedFingerprints.isEmpty)
+        #expect(!context.deliveryStatusUpdates.contains { update in
+            guard update.messageID == echoed.id else { return false }
+            if case .sent = update.status { return true }
+            if case .delivered = update.status { return true }
+            return false
+        })
 
         // Sealed payload also carries our bidirectionally signed Nostr binding for automatic discovery.
         let sentPayload = try #require(context.confirmedNostrSends.first?.payload)
@@ -687,9 +701,20 @@ struct ChatGroupCoordinatorContextTests {
             reply(true)
         }
         sending.flushPendingNostrDeliveries()
-        #expect(outbox.entries.isEmpty)
+        let queued = try #require(outbox.entries.first)
+        #expect(queued.pendingMemberFingerprints.isEmpty)
+        #expect(queued.meshAckedFingerprints.isEmpty)
         #expect(receiver.privateMessages(for: group.peerID).map(\.id) == [entry.messageID])
         #expect(receiver.notifiedMessages.count == 1)
+        let ack = try #require(receiver.broadcastedGroupPayloads.last)
+        #expect(GroupMessageEnvelope.decode(ack)?.isDeliveryAck == true)
+        sending.handleGroupMessagePayload(ack, timestamp: Date())
+        #expect(outbox.entries.isEmpty)
+        #expect(sender.deliveryStatusUpdates.contains { update in
+            guard update.messageID == entry.messageID else { return false }
+            if case .delivered = update.status { return true }
+            return false
+        })
     }
 
     @Test
@@ -781,7 +806,11 @@ struct ChatGroupCoordinatorContextTests {
         #expect(context.confirmedNostrSends.count == 2)
         clock.advance(by: 1)
         #expect(context.confirmedNostrSends.count == 4)
-        #expect(context.groupOutboxStore?.entries.isEmpty == true)
+        let queued = try #require(context.groupOutboxStore?.entries.first)
+        #expect(queued.pendingMemberFingerprints.isEmpty)
+        #expect(!queued.meshRecipientFingerprints.isEmpty)
+        #expect(queued.meshAckedFingerprints.isEmpty)
+        #expect(!context.deliveryStatusUpdates.contains { $0.status == .sent })
         #expect(attempts == [creator.fingerprint: 2, member.fingerprint: 2])
         clock.advance(by: 14)
         #expect(attempts == [creator.fingerprint: 3, member.fingerprint: 2])
@@ -936,7 +965,11 @@ struct ChatGroupCoordinatorContextTests {
         let updatedMember = try #require(updatedGroup.members.first { $0.fingerprint == member.fingerprint })
         #expect(updatedMember.nostrPubkeyHex == learnedMemberHex)
         #expect(context.confirmedNostrSends.map(\.pubkeyHex) == [learnedMemberHex])
-        #expect(context.deliveryStatusUpdates.contains { $0.messageID == echoed.id && $0.status == .sent })
+        let queued = try #require(context.groupOutboxStore?.entries.first)
+        #expect(queued.messageID == echoed.id)
+        #expect(queued.pendingMemberFingerprints.isEmpty)
+        #expect(queued.meshAckedFingerprints.isEmpty)
+        #expect(!context.deliveryStatusUpdates.contains { $0.messageID == echoed.id && $0.status == .sent })
     }
 
     @Test
@@ -1085,11 +1118,15 @@ struct ChatGroupCoordinatorContextTests {
             return false
         })
 
-        // Next retry succeeds -> all 10 confirm and entry clears cleanly.
+        // Next retry succeeds -> all 10 relay copies are accepted, but that is
+        // not a recipient ack, so the mesh entry stays queued.
         relayAccepts = true
         coordinator.flushPendingNostrDeliveries()
-        #expect(outbox.entries.isEmpty)
-        #expect(context.deliveryStatusUpdates.contains { $0.status == .sent })
+        let accepted = try #require(outbox.entries.first)
+        #expect(accepted.pendingMemberFingerprints.isEmpty)
+        #expect(accepted.meshRecipientFingerprints.count == 10)
+        #expect(accepted.meshAckedFingerprints.isEmpty)
+        #expect(!context.deliveryStatusUpdates.contains { $0.status == .sent })
     }
 
     @Test
@@ -1358,14 +1395,15 @@ struct ChatGroupCoordinatorContextTests {
             return false
         })
 
-        // Online + relay accepts -> starts `.sending`, transitions to `.sent` on confirmation, RAM-only.
+        // Online + relay accepts -> stays `.sending`. A relay OK is not a
+        // recipient acknowledgement, and the GPS check-in is not durable.
         coordinator.sendCrewCheckIn(.moving, location: beacon, to: crewGroup.peerID)
         #expect(outbox.entries.isEmpty)
         let confirmedCheckIn = try #require(context.appendedMessages.last?.message)
         #expect(confirmedCheckIn.deliveryStatus == .sending)
         #expect(pendingCallbacks.count == 1)
         pendingCallbacks.removeFirst()(true)
-        #expect(context.deliveryStatusUpdates.contains { update in
+        #expect(!context.deliveryStatusUpdates.contains { update in
             update.messageID == confirmedCheckIn.id && update.status == .sent
         })
     }
@@ -1648,5 +1686,49 @@ struct ChatGroupCoordinatorContextTests {
         #expect(ctx.groupStore.group(withID: groupID) == nil)
         #expect(radarStore.sharingGroupIDs.isEmpty)
         #expect(!locationManager.isCrewCoordinateCaptureEnabled)
+    }
+
+    @Test
+    func nostrAckCompletesMeshDeliveryAndDuplicateDoesNotInsertAnotherRow() throws {
+        let senderContext = MockChatGroupContext(identity: me)
+        let outbox = GroupOutboxStore(keychain: MockKeychain(), persistsToDisk: false)
+        senderContext.groupOutboxStore = outbox
+        senderContext.dmRelayConnected = false
+        let group = myGroup(in: senderContext, others: [member], withNostrKey: true)
+        let senderNostr = String(repeating: "ab", count: 32)
+        let sending = ChatGroupCoordinator(context: senderContext)
+
+        let receiverContext = MockChatGroupContext(identity: member)
+        var roster = group
+        roster.members = group.members.map { rosterMember in
+            guard rosterMember.fingerprint == me.fingerprint else { return rosterMember }
+            var copy = rosterMember
+            copy.nostrPubkeyHex = senderNostr
+            return copy
+        }
+        #expect(receiverContext.groupStore.upsert(roster, key: groupKey))
+        receiverContext.nostrPubkeyHexByFingerprint[me.fingerprint] = senderNostr
+        let receiving = ChatGroupCoordinator(context: receiverContext)
+
+        sending.sendGroupMessage("see you at the ridge", to: group.peerID)
+        let entry = try #require(outbox.entries.first)
+        receiving.handleGroupMessagePayload(entry.payload, timestamp: Date(), viaNostr: true)
+        receiving.handleGroupMessagePayload(entry.payload, timestamp: Date(), viaNostr: true)
+        #expect(receiverContext.privateMessages(for: group.peerID).map(\.id) == [entry.messageID])
+        #expect(receiverContext.broadcastedGroupPayloads.count == 1)
+        let ack = try #require(receiverContext.nostrGroupMessages.first)
+        #expect(ack.pubkeyHex == senderNostr)
+        #expect(GroupMessageEnvelope.decode(ack.payload)?.isDeliveryAck == true)
+        #expect(receiverContext.nostrGroupMessages.count == 1)
+
+        sending.handleGroupMessagePayload(ack.payload, timestamp: Date(), viaNostr: true)
+        let queued = try #require(outbox.entries.first)
+        #expect(queued.meshAckedFingerprints == [member.fingerprint])
+        #expect(queued.pendingMemberFingerprints == [member.fingerprint])
+        #expect(senderContext.deliveryStatusUpdates.contains { update in
+            guard update.messageID == entry.messageID else { return false }
+            if case .delivered = update.status { return true }
+            return false
+        })
     }
 }

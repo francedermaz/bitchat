@@ -67,6 +67,7 @@ struct MediaMessageView: View {
                                 message: message,
                                 visibility: metadataVisibility,
                                 deliveryStatus: deliveryStatus,
+                                recipientDetail: conversationUIModel.groupMemberDeliveryDetail(forMessageID: message.id),
                                 showDeliveryDetail: $showDeliveryDetail
                             )
                         }
@@ -95,7 +96,11 @@ struct MediaMessageView: View {
                     }
 
                     if showsDeliveryStatus {
-                        MessageDeliveryDetailCaption(status: deliveryStatus, showDetail: showDeliveryDetail)
+                        MessageDeliveryDetailCaption(
+                            status: deliveryStatus,
+                            showDetail: showDeliveryDetail,
+                            recipientDetail: conversationUIModel.groupMemberDeliveryDetail(forMessageID: message.id)
+                        )
                     }
 
                     mediaContent(isFromMe: isFromMe, state: state, cancelAction: cancelAction)
