@@ -555,7 +555,9 @@ struct ConversationUIModelTests {
         #expect(!uiModel.showsDeliveryStatus(for: incomingMessage, status: .sent))
 
         // Group chat hides dead-end receipt glyphs (.sent/.delivered/.read) while
-        // still surfacing actionable sending/progress/failure states.
+        // still surfacing actionable sending/progress/failure states. A
+        // per-member ledger (absent for this row) is what makes .sent and
+        // .delivered visible again.
         let groupPeerID = PeerID(groupID: Data((0..<16).map(UInt8.init)))
         viewModel.startPrivateChat(with: groupPeerID)
         #expect(!uiModel.showsDeliveryStatus(for: ownMessage, status: .sent))

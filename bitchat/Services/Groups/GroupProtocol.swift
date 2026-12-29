@@ -695,19 +695,24 @@ struct GroupMessageEnvelope: Equatable {
     /// Set to `true` for silent Crew Radar telemetry beacons (no user-visible text)
     /// so on-device notification extensions avoid turning silent pings into alerts.
     let isSilentTelemetry: Bool
+    /// Set when the ciphertext is a per-member delivery ack, not a chat message.
+    /// Older decoders ignore the flag and then fail to open the body as a message.
+    let isDeliveryAck: Bool
 
     init(
         groupID: Data,
         epoch: UInt32,
         nonce: Data,
         ciphertext: Data,
-        isSilentTelemetry: Bool = false
+        isSilentTelemetry: Bool = false,
+        isDeliveryAck: Bool = false
     ) {
         self.groupID = groupID
         self.epoch = epoch
         self.nonce = nonce
         self.ciphertext = ciphertext
         self.isSilentTelemetry = isSilentTelemetry
+        self.isDeliveryAck = isDeliveryAck
     }
 
     private enum FieldType: UInt8 {
@@ -716,6 +721,7 @@ struct GroupMessageEnvelope: Equatable {
         case nonce = 0x03
         case ciphertext = 0x04
         case silentTelemetry = 0x05
+        case deliveryAck = 0x06
     }
 
     func encode() throws -> Data {
@@ -727,6 +733,9 @@ struct GroupMessageEnvelope: Equatable {
         if isSilentTelemetry {
             try GroupTLV.put(FieldType.silentTelemetry.rawValue, Data([0x01]), into: &out)
         }
+        if isDeliveryAck {
+            try GroupTLV.put(FieldType.deliveryAck.rawValue, Data([0x01]), into: &out)
+        }
         return out
     }
 
@@ -737,6 +746,7 @@ struct GroupMessageEnvelope: Equatable {
         var nonce: Data?
         var ciphertext: Data?
         var isSilentTelemetry = false
+        var isDeliveryAck = false
         for (type, value) in fields {
             switch FieldType(rawValue: type) {
             case .groupID where value.count == BitchatGroup.groupIDLength:
@@ -749,6 +759,8 @@ struct GroupMessageEnvelope: Equatable {
                 ciphertext = value
             case .silentTelemetry where value == Data([0x01]):
                 isSilentTelemetry = true
+            case .deliveryAck where value == Data([0x01]):
+                isDeliveryAck = true
             default:
                 break
             }
@@ -759,7 +771,8 @@ struct GroupMessageEnvelope: Equatable {
             epoch: epoch,
             nonce: nonce,
             ciphertext: ciphertext,
-            isSilentTelemetry: isSilentTelemetry
+            isSilentTelemetry: isSilentTelemetry,
+            isDeliveryAck: isDeliveryAck
         )
     }
 }

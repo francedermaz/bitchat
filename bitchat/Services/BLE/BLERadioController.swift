@@ -871,7 +871,8 @@ final class BLERadioController: @unchecked Sendable {
 
         linkStateStore.beginBackgroundPendingConnect(to: peripheral, armedAt: now)
         peripheral.delegate = peripheralDelegate
-        central.connect(peripheral, options: nil)
+        let options = backgroundReconnectOptions(for: peripheralID, now: now, ignoreInFlight: true)
+        central.connect(peripheral, options: options)
         SecureLogger.info("🌙 Armed immediate wake-on-proximity connect for \(peripheralID.prefix(8))…", category: .ble)
     }
 
@@ -906,9 +907,13 @@ final class BLERadioController: @unchecked Sendable {
             }
             guard !targets.isEmpty else { return }
             for target in targets {
+                let peripheralID = target.peripheral.identifier.uuidString
                 self.linkStateStore.beginBackgroundPendingConnect(to: target.peripheral, armedAt: now)
                 target.peripheral.delegate = self.peripheralDelegate
-                central.connect(target.peripheral, options: nil)
+                central.connect(
+                    target.peripheral,
+                    options: self.backgroundReconnectOptions(for: peripheralID, now: now, ignoreInFlight: true)
+                )
             }
             SecureLogger.info("🌙 Armed \(targets.count) pending background connect(s) for wake-on-proximity", category: .ble)
         }
@@ -917,6 +922,40 @@ final class BLERadioController: @unchecked Sendable {
         } else {
             queue.async(execute: work)
         }
+    }
+
+    /// Options for one background reconnect. `ignoreInFlight` is set only
+    /// after this method has already decided to start that connect, so the
+    /// link state it just marked connecting is not treated as a conflict.
+    private func backgroundReconnectOptions(
+        for peripheralID: String,
+        now: Date,
+        ignoreInFlight: Bool
+    ) -> [String: Any]? {
+        let state = linkStateStore.state(forPeripheralID: peripheralID)
+        let inFlight = state?.isConnected == true || state?.isConnecting == true
+        let decision = BLEReconnectPolicy.backgroundDecision(
+            supportsSystemAutoReconnect: Self.supportsSystemAutoReconnect,
+            verifiedBitChatPeer: verifiedBitChatPeripheralIDs.contains(peripheralID),
+            alreadyConnectingOrConnected: ignoreInFlight ? false : inFlight,
+            panicSuspended: delegate?.radioIsPanicSuspended() == true,
+            knownNonBitChat: isKnownNonBitChatPeripheral(peripheralID, now: now),
+            redundantLinkCooldown: scheduler.isInRedundantLinkCooldown(peripheralID: peripheralID, now: now)
+        )
+        guard decision == .systemAutoReconnect else { return nil }
+        return Self.systemAutoReconnectConnectOptions()
+    }
+
+    private static var supportsSystemAutoReconnect: Bool {
+        if #available(iOS 17.0, *) {
+            return true
+        }
+        return false
+    }
+
+    private static func systemAutoReconnectConnectOptions() -> [String: Any]? {
+        guard #available(iOS 17.0, *) else { return nil }
+        return [CBConnectPeripheralOptionEnableAutoReconnect: NSNumber(value: true)]
     }
 
     /// Foreground restores normal connection management: pending connects

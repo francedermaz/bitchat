@@ -54,6 +54,7 @@ struct MessageMetadataFooterView: View {
     let message: BitchatMessage
     let visibility: MessageMetadataVisibility
     let deliveryStatus: DeliveryStatus
+    var recipientDetail: String? = nil
     @Binding var showDeliveryDetail: Bool
 
     var body: some View {
@@ -73,7 +74,11 @@ struct MessageMetadataFooterView: View {
         .padding(.horizontal, 4)
 
         if visibility.showsFooterDeliveryStatus {
-            MessageDeliveryDetailCaption(status: deliveryStatus, showDetail: showDeliveryDetail)
+            MessageDeliveryDetailCaption(
+                status: deliveryStatus,
+                showDetail: showDeliveryDetail,
+                recipientDetail: recipientDetail
+            )
         }
     }
 }

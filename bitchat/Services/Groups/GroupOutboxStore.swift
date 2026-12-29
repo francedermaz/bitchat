@@ -33,6 +33,12 @@ final class GroupOutboxStore {
         let createdAt: Date
         /// Delivery attempts made per pending member while a DM relay was connected.
         var attemptsByMember: [String: Int]
+        /// Members who should acknowledge this message over the mesh.
+        /// Empty for entries written before per-member acks, which keep the
+        /// old single flood.
+        var meshRecipientFingerprints: Set<String>
+        /// Members whose encrypted delivery ack has been verified.
+        var meshAckedFingerprints: Set<String>
 
         private enum CodingKeys: String, CodingKey {
             case groupID
@@ -45,6 +51,8 @@ final class GroupOutboxStore {
             case attemptsByMember
             /// Legacy entry-wide attempt counter decoded for backwards compatibility.
             case sendAttempts
+            case meshRecipientFingerprints
+            case meshAckedFingerprints
         }
 
         init(
@@ -55,7 +63,9 @@ final class GroupOutboxStore {
             hadMeshDeliveryAtSend: Bool,
             hadAnyNostrConfirmation: Bool = false,
             createdAt: Date,
-            attemptsByMember: [String: Int] = [:]
+            attemptsByMember: [String: Int] = [:],
+            meshRecipientFingerprints: Set<String> = [],
+            meshAckedFingerprints: Set<String> = []
         ) {
             self.groupID = groupID
             self.messageID = messageID
@@ -66,6 +76,8 @@ final class GroupOutboxStore {
             self.hadAnyNostrConfirmation = hadAnyNostrConfirmation
             self.createdAt = createdAt
             self.attemptsByMember = attemptsByMember
+            self.meshRecipientFingerprints = meshRecipientFingerprints
+            self.meshAckedFingerprints = meshAckedFingerprints
         }
 
         init(from decoder: Decoder) throws {
@@ -88,6 +100,8 @@ final class GroupOutboxStore {
             } else {
                 attemptsByMember = [:]
             }
+            meshRecipientFingerprints = try container.decodeIfPresent(Set<String>.self, forKey: .meshRecipientFingerprints) ?? []
+            meshAckedFingerprints = try container.decodeIfPresent(Set<String>.self, forKey: .meshAckedFingerprints) ?? []
         }
 
         func encode(to encoder: Encoder) throws {
@@ -100,6 +114,8 @@ final class GroupOutboxStore {
             try container.encode(hadAnyNostrConfirmation, forKey: .hadAnyNostrConfirmation)
             try container.encode(createdAt, forKey: .createdAt)
             try container.encode(attemptsByMember, forKey: .attemptsByMember)
+            try container.encode(meshRecipientFingerprints, forKey: .meshRecipientFingerprints)
+            try container.encode(meshAckedFingerprints, forKey: .meshAckedFingerprints)
         }
     }
 
@@ -303,6 +319,31 @@ final class GroupOutboxStore {
         return (remaining, wasFirstNostrConfirm)
     }
 
+    /// Records a verified mesh ack. Returns the new reached/total counts when
+    /// the fingerprint was one of the original recipients, otherwise nil.
+    /// A repeat ack does not change the counts' "changed" signal: `changed`
+    /// is false when the member was already recorded.
+    @discardableResult
+    func acknowledgeMeshMember(
+        messageID: String,
+        groupID: Data,
+        memberFingerprint: String
+    ) -> (reached: Int, total: Int, changed: Bool)? {
+        guard let idx = entries.firstIndex(where: { $0.groupID == groupID && $0.messageID == messageID }) else {
+            return nil
+        }
+        guard entries[idx].meshRecipientFingerprints.contains(memberFingerprint) else { return nil }
+        let changed = entries[idx].meshAckedFingerprints.insert(memberFingerprint).inserted
+        if changed {
+            persist()
+        }
+        return (
+            entries[idx].meshAckedFingerprints.count,
+            entries[idx].meshRecipientFingerprints.count,
+            changed
+        )
+    }
+
     /// Increments the confirmed-relay failure count for `memberFingerprint`.
     /// Removes that member from `pendingMemberFingerprints` once they reach
     /// `maxSendAttempts`, and drops/returns the whole entry only when no
@@ -369,6 +410,12 @@ final class GroupOutboxStore {
                 changed = true
                 entry.pendingMemberFingerprints = filteredMembers
                 entry.attemptsByMember = entry.attemptsByMember.filter { filteredMembers.contains($0.key) }
+            }
+            let filteredMesh = entry.meshRecipientFingerprints.intersection(validMembers)
+            if filteredMesh != entry.meshRecipientFingerprints {
+                changed = true
+                entry.meshRecipientFingerprints = filteredMesh
+                entry.meshAckedFingerprints = entry.meshAckedFingerprints.intersection(filteredMesh)
             }
             if entry.pendingMemberFingerprints.isEmpty {
                 changed = true

@@ -196,9 +196,9 @@ final class ConversationUIModel {
     }
 
     /// Whether an outgoing message row should render its delivery-status glyph.
-    /// Group chats are fire-and-flood with no per-member delivery/read ACKs in
-    /// v1, so a bare `.sent` checkmark would stay permanently stuck and mislead
-    /// readers; only actionable states (sending, progress, failure) surface there.
+    /// A group flood without a per-member ledger still hides a stuck `.sent`
+    /// or `.delivered` check. Once this process is tracking recipients, those
+    /// marks are shown together with one line per member.
     func showsDeliveryStatus(for message: BitchatMessage, status: DeliveryStatus) -> Bool {
         guard message.isPrivate,
               isSentByCurrentUser(message),
@@ -209,11 +209,18 @@ final class ConversationUIModel {
             switch status {
             case .sending, .partiallyDelivered, .failed:
                 return true
-            case .notSentYet, .sent, .carried, .delivered, .read:
+            case .sent, .delivered:
+                return groupMemberDeliveryDetail(forMessageID: message.id) != nil
+            case .notSentYet, .carried, .read:
                 return false
             }
         }
         return true
+    }
+
+    /// Per-recipient mesh ack lines for an outgoing group message, if any.
+    func groupMemberDeliveryDetail(forMessageID messageID: String) -> String? {
+        chatViewModel.groupCoordinator.memberDeliveryDetail(forMessageID: messageID)
     }
 
     /// Whether a row shows the verified seal before the sender name. Only

@@ -34,7 +34,10 @@ final class ChatGroupCoordinator {
         context: context,
         now: now,
         crewRadarStore: crewRadarStore,
-        onRouteLearned: { [weak self] in self?.flushPendingNostrDeliveries() }
+        onRouteLearned: { [weak self] in self?.flushPendingNostrDeliveries() },
+        onAcceptedForAck: { [weak self] group, messageID, member in
+            self?.messages.noteAcceptedForAck(group: group, messageID: messageID, member: member)
+        }
     )
 
     init(
@@ -495,7 +498,15 @@ final class ChatGroupCoordinator {
 
     @discardableResult
     func handleGroupMessagePayload(_ payload: Data, timestamp messageTimestamp: Date, viaNostr: Bool = false) -> Bool {
-        inbox.handleGroupMessagePayload(payload, timestamp: messageTimestamp, viaNostr: viaNostr)
+        if let envelope = GroupMessageEnvelope.decode(payload), envelope.isDeliveryAck {
+            messages.handleDeliveryAck(payload, now: now())
+            return true
+        }
+        return inbox.handleGroupMessagePayload(payload, timestamp: messageTimestamp, viaNostr: viaNostr)
+    }
+
+    func memberDeliveryDetail(forMessageID messageID: String) -> String? {
+        messages.memberDeliveryDetail(forMessageID: messageID)
     }
 
     /// Accepts creator-signed group state arriving as an invite. The Noise
