@@ -121,6 +121,17 @@ final class GroupMessageInbox {
         }
         // Our own broadcast echoed back via relay or sync replay.
         guard plaintext.senderSigningKey != context.mySigningPublicKey() else { return true }
+        let repairedNickname = GroupMemberNicknameRepair.replacement(
+            for: member,
+            authenticatedClaim: plaintext.senderNickname
+        )
+        if let repairedNickname,
+           let index = group.members.firstIndex(where: { $0.fingerprint == member.fingerprint && $0.signingKey == member.signingKey }) {
+            var members = group.members
+            members[index].nickname = repairedNickname
+            _ = context.groupStore.updateRoster(groupID: group.groupID, members: members)
+        }
+        let rosterNickname = repairedNickname ?? member.nickname
         // Honor /block inside groups too: drop display + notification for a
         // blocked member, consistent with every other inbound path.
         guard !context.isFingerprintBlocked(member.fingerprint) else {
@@ -160,7 +171,7 @@ final class GroupMessageInbox {
 
         // Record sender-signed Crew Radar location beacons and check-ins.
         if plaintext.crewLocation != nil || plaintext.crewCheckIn != nil {
-            let senderName = member.nickname.isEmpty ? plaintext.senderNickname : member.nickname
+            let senderName = rosterNickname.isEmpty ? plaintext.senderNickname : rosterNickname
             let msgDate = min(Date(timeIntervalSince1970: TimeInterval(plaintext.timestampMs) / 1000), currentTime)
             crewRadarStore.recordTelemetry(
                 groupID: group.groupID,
@@ -179,7 +190,7 @@ final class GroupMessageInbox {
 
         let groupPeerID = group.peerID
         let messageDate = min(Date(timeIntervalSince1970: TimeInterval(plaintext.timestampMs) / 1000), currentTime)
-        let senderName = member.nickname.isEmpty ? plaintext.senderNickname : member.nickname
+        let senderName = rosterNickname.isEmpty ? plaintext.senderNickname : rosterNickname
         let senderPeerID = PeerID(str: String(member.fingerprint.prefix(16)))
         let message = BitchatMessage(
             id: plaintext.messageID,

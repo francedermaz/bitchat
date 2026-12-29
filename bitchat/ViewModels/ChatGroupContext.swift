@@ -39,6 +39,9 @@ protocol ChatGroupContext: AnyObject {
     /// The peer's persisted crypto identity (fingerprint + signing key), if
     /// the identity store has a signature-verified announce for them.
     func cryptoIdentity(for peerID: PeerID) -> (fingerprint: String, signingKey: Data)?
+    /// A nickname already authenticated for this roster member's fingerprint
+    /// and signing key. Nil when the name is missing or belongs to another key.
+    func authenticatedClaimedNickname(matching member: GroupMember) -> String?
     /// The connected short peer ID whose fingerprint matches, if any.
     func connectedPeerID(forFingerprint fingerprint: String) -> PeerID?
     /// A Nostr-reachable peer ID (full 64-hex Noise key) whose fingerprint matches, if any.
@@ -146,6 +149,7 @@ extension ChatGroupContext {
     func currentNostrIdentity() -> NostrIdentity? { nil }
     func nostrPubkeyHex(forFingerprint fingerprint: String) -> String? { nil }
     func knownSigningKey(forFingerprint fingerprint: String) -> Data? { nil }
+    func authenticatedClaimedNickname(matching member: GroupMember) -> String? { nil }
     func isNostrDMRelayConnected() -> Bool { true }
     func sendGroupStateViaNostrConfirmed(
         _ payload: Data,
@@ -303,6 +307,15 @@ extension ChatViewModel: ChatGroupContext {
         return identityManager.getCryptoIdentitiesByPeerIDPrefix(shortID)
             .first { $0.fingerprint == fingerprint }?
             .signingPublicKey
+    }
+
+    func authenticatedClaimedNickname(matching member: GroupMember) -> String? {
+        guard knownSigningKey(forFingerprint: member.fingerprint) == member.signingKey else { return nil }
+        guard let social = identityManager.getSocialIdentity(for: member.fingerprint) else { return nil }
+        if let petname = social.localPetname?.trimmingCharacters(in: .whitespacesAndNewlines), !petname.isEmpty {
+            return petname
+        }
+        return social.claimedNickname
     }
 
     func senderNostrPubkeyHex(for peerID: PeerID) -> String? {

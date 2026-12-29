@@ -43,6 +43,7 @@ private final class MockChatGroupContext: ChatGroupContext {
     var fingerprintsByPeerID: [PeerID: String] = [:]
     var senderNostrPubkeysByPeerID: [PeerID: String] = [:]
     var nostrPubkeyHexByFingerprint: [String: String] = [:]
+    var authenticatedClaimsByFingerprint: [String: String] = [:]
     var cryptoIdentitiesByPeerID: [PeerID: (fingerprint: String, signingKey: Data)] = [:]
     var peerNicknamesByPeerID: [PeerID: String] = [:]
     var peerIDsByNickname: [String: PeerID] = [:]
@@ -65,6 +66,9 @@ private final class MockChatGroupContext: ChatGroupContext {
     func myNostrPubkeyHex() -> String? { ownNostrIdentity?.publicKeyHex }
     func currentNostrIdentity() -> NostrIdentity? { ownNostrIdentity }
     func nostrPubkeyHex(forFingerprint fingerprint: String) -> String? { nostrPubkeyHexByFingerprint[fingerprint] }
+    func authenticatedClaimedNickname(matching member: GroupMember) -> String? {
+        authenticatedClaimsByFingerprint[member.fingerprint]
+    }
     func isFingerprintBlocked(_ fingerprint: String) -> Bool { blockedFingerprints.contains(fingerprint) }
     func isNostrDMRelayConnected() -> Bool { dmRelayConnected }
 
@@ -1648,5 +1652,94 @@ struct ChatGroupCoordinatorContextTests {
         #expect(ctx.groupStore.group(withID: groupID) == nil)
         #expect(radarStore.sharingGroupIDs.isEmpty)
         #expect(!locationManager.isCrewCoordinateCaptureEnabled)
+    }
+
+    @Test
+    func storedPeerIDNicknameIsReplacedWithoutRotatingOrRenaming() throws {
+        let context = MockChatGroupContext(identity: me)
+        var stored = member.member
+        stored.nickname = String(member.fingerprint.prefix(16))
+        let group = BitchatGroup(
+            groupID: groupID,
+            name: "crew",
+            epoch: 4,
+            members: [me.member, stored],
+            creatorFingerprint: me.fingerprint
+        )
+        #expect(context.groupStore.upsert(group, key: groupKey))
+        context.authenticatedClaimsByFingerprint[member.fingerprint] = "Ada"
+        _ = ChatGroupCoordinator(context: context)
+        let repaired = try #require(context.groupStore.group(withID: groupID))
+        #expect(repaired.members.first { $0.fingerprint == member.fingerprint }?.nickname == "Ada")
+        #expect(repaired.epoch == 4)
+        #expect(context.groupStore.key(forGroupID: groupID) == groupKey)
+
+        context.authenticatedClaimsByFingerprint[member.fingerprint] = "Mallory"
+        _ = ChatGroupCoordinator(context: context)
+        let unchanged = try #require(context.groupStore.group(withID: groupID))
+        #expect(unchanged.members.first { $0.fingerprint == member.fingerprint }?.nickname == "Ada")
+        #expect(unchanged.epoch == 4)
+    }
+
+    @Test
+    func signedMessageRepairsPeerIDNicknameOnce() throws {
+        let context = MockChatGroupContext(identity: me)
+        var stored = member.member
+        stored.nickname = String(member.fingerprint.prefix(16))
+        let group = BitchatGroup(
+            groupID: groupID,
+            name: "crew",
+            epoch: 1,
+            members: [me.member, stored],
+            creatorFingerprint: me.fingerprint
+        )
+        #expect(context.groupStore.upsert(group, key: groupKey))
+        let coordinator = ChatGroupCoordinator(context: context)
+        func seal(_ text: String, id: String, nickname: String) throws -> Data {
+            try GroupCrypto.sealMessage(
+                content: text,
+                messageID: id,
+                senderNickname: nickname,
+                senderSigningKey: member.member.signingKey,
+                timestampMs: UInt64(Date().timeIntervalSince1970 * 1000),
+                groupID: groupID,
+                epoch: 1,
+                key: groupKey,
+                sign: member.sign
+            )
+        }
+        coordinator.handleGroupMessagePayload(try seal("hi", id: "n1", nickname: "Ada"), timestamp: Date())
+        #expect(context.groupStore.group(withID: groupID)?.members.first { $0.fingerprint == member.fingerprint }?.nickname == "Ada")
+        coordinator.handleGroupMessagePayload(try seal("again", id: "n2", nickname: "Mallory"), timestamp: Date())
+        #expect(context.groupStore.group(withID: groupID)?.members.first { $0.fingerprint == member.fingerprint }?.nickname == "Ada")
+        #expect(context.appendedMessages.map(\.message.sender) == ["Ada", "Ada"])
+    }
+
+    @Test
+    func inviteByPeerIDDoesNotStoreTheCryptographicID() throws {
+        let context = MockChatGroupContext(identity: me)
+        context.cryptoIdentitiesByPeerID[member.peerID] = (member.fingerprint, member.member.signingKey)
+        context.connectedPeers.insert(member.peerID)
+        context.connectedFingerprints.insert(member.fingerprint)
+        let coordinator = ChatGroupCoordinator(context: context)
+        guard case .success = coordinator.createGroup(named: "camp") else {
+            Issue.record("create failed")
+            return
+        }
+        let group = try #require(context.groupStore.groups.first)
+        if case .error = coordinator.inviteMember(peerID: member.peerID, into: group.peerID) {
+        } else {
+            Issue.record("Expected invite without a name to fail")
+        }
+        #expect(context.groupStore.group(withID: group.groupID)?.isMember(fingerprint: member.fingerprint) == false)
+
+        context.authenticatedClaimsByFingerprint[member.fingerprint] = "Ada"
+        guard case .success = coordinator.inviteMember(peerID: member.peerID, into: group.peerID) else {
+            Issue.record("Expected authenticated invite to succeed")
+            return
+        }
+        let invited = try #require(context.groupStore.group(withID: group.groupID)?.members.first { $0.fingerprint == member.fingerprint })
+        #expect(invited.nickname == "Ada")
+        #expect(invited.nickname != String(member.fingerprint.prefix(16)))
     }
 }

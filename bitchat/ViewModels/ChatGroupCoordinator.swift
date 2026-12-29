@@ -54,6 +54,7 @@ final class ChatGroupCoordinator {
         self.scheduleRetry = scheduleRetry
         self.keyDelivery = GroupKeyDelivery(context: context, now: now, scheduleRetry: scheduleRetry)
         self.crewRadarStore = crewRadarStore ?? .shared
+        repairCryptographicNicknames()
     }
 
     func didDisconnectNostrRelay() {
@@ -234,6 +235,7 @@ final class ChatGroupCoordinator {
         if anyUpdated {
             flushPendingNostrDeliveries()
         }
+        repairCryptographicNicknames()
     }
 
     // MARK: - Direct UI Intents
@@ -260,12 +262,38 @@ final class ChatGroupCoordinator {
         guard group.isAdmin(fingerprint: context.myNoiseFingerprint()) else {
             return .error(message: String(localized: "system.group.creator_only", comment: "Error when a non-creator attempts a creator-only group action"))
         }
-        let displayName = context.peerNickname(for: peerID) ?? peerID.id
+        let displayName = context.peerNickname(for: peerID)
+        guard let identity = context.cryptoIdentity(for: peerID) else {
+            return .error(message: String(
+                format: String(localized: "system.group.peer_identity_unknown", comment: "Error when the invitee's verified identity is unavailable; placeholder is the nickname"),
+                locale: .current,
+                displayName ?? peerID.id
+            ))
+        }
+        let nickname = GroupMemberNicknameRepair.inviteNickname(
+            liveNickname: displayName,
+            fingerprint: identity.fingerprint,
+            signingKey: identity.signingKey,
+            authenticatedClaim: context.authenticatedClaimedNickname(
+                matching: GroupMember(
+                    fingerprint: identity.fingerprint,
+                    signingKey: identity.signingKey,
+                    nickname: displayName ?? ""
+                )
+            )
+        )
+        guard let nickname else {
+            return .error(message: String(
+                format: String(localized: "system.group.peer_identity_unknown", comment: "Error when the invitee's verified identity is unavailable; placeholder is the nickname"),
+                locale: .current,
+                displayName ?? peerID.id
+            ))
+        }
         return inviteResolvedPeer(
             peerID,
             into: group,
-            displayName: displayName,
-            memberNickname: displayName,
+            displayName: nickname,
+            memberNickname: nickname,
             meshPeerResolver: { fingerprint in context.connectedPeerID(forFingerprint: fingerprint) }
         )
     }
@@ -577,6 +605,40 @@ private extension ChatGroupCoordinator {
         return context.groupStore.group(for: selected)
     }
 
+    /// Rewrites roster nicknames that are actually this member's peer id or
+    /// fingerprint. The replacement must already be authenticated for that
+    /// signing key. The group key and epoch stay put, and a real nickname
+    /// is left alone.
+    func repairCryptographicNicknames() {
+        guard let context else { return }
+        let store = context.groupStore
+        guard store.hasCompleteRosterState else {
+            let generation = wipeGeneration
+            Task { @MainActor [weak self] in
+                guard await store.waitForInboundState(),
+                      let self,
+                      self.wipeGeneration == generation else { return }
+                self.repairCryptographicNicknames()
+            }
+            return
+        }
+        for group in store.groups {
+            var members = group.members
+            var changed = false
+            for index in members.indices {
+                let claim = context.authenticatedClaimedNickname(matching: members[index])
+                guard let nickname = GroupMemberNicknameRepair.replacement(for: members[index], authenticatedClaim: claim) else {
+                    continue
+                }
+                members[index].nickname = nickname
+                changed = true
+            }
+            if changed {
+                _ = store.updateRoster(groupID: group.groupID, members: members)
+            }
+        }
+    }
+
     func applyGroupState(from peerID: PeerID, payload: Data, isInvite: Bool) {
         guard let context else { return }
         guard let state = GroupStatePayload.decode(payload) else {
@@ -760,5 +822,6 @@ private extension ChatGroupCoordinator {
 
         inbox.drainMessagesAwaitingMembership()
         inbox.drainBufferedGroupMessages(forGroupID: state.groupID)
+        repairCryptographicNicknames()
     }
 }
